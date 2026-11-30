@@ -183,8 +183,8 @@ export function Dashboard() {
                     <div><strong>{describe(a.tool, a.args)}</strong></div>
                     {a.asked && <div className="muted">You asked: “{a.asked.slice(0, 160)}”</div>}
                     <div className="muted">{a.reasons.join(" ")}</div>
-                    {canAct ? <div className="row"><button className="primary" type="button" onClick={() => decide(a.id, "approve")}>Approve and {a.tool === "buy" ? "buy" : "run"}</button><button type="button" onClick={() => decide(a.id, "decline")}>Decline</button></div>
-                      : <p className="muted"><Link href="/start">Sign in</Link> to approve or decline.</p>}
+                    {owner ? <div className="row"><button className="primary" type="button" onClick={() => decide(a.id, "approve")}>Approve and {a.tool === "buy" ? "buy" : "run"}</button><button type="button" onClick={() => decide(a.id, "decline")}>Decline</button></div>
+                      : <p className="muted">Waiting for the agent’s owner. Only they can approve or decline: that’s the point.</p>}
                   </div></div>
                 )) : <p className="muted">Nothing is waiting. When the agent tries something outside the rules, or something Jev doubts was asked for, it lands here and nothing happens until the owner decides.</p>}
               </section>

@@ -4,7 +4,10 @@
   "description": "A personal agent with an allowance, on a Fly.io Sprite.",
   "type": "module",
   "private": true,
-  "engines": {"node": ">=20"},
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.mjs",
     "dev": "MOCK_MODEL=true DATA_DIR=./data-dev/ node server.mjs",

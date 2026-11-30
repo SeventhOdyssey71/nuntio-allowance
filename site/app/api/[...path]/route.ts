@@ -1,15 +1,15 @@
 // Proxies the dashboard's calls to the agent on its Fly.io Sprite.
-// Reads are public. Asking, approving and declining need a Google sign-in (Nuntio's Privy app):
-// the token is verified here, the request is recorded in Nuntio's Neon database with a daily limit
-// per person, and only then forwarded with the agent's owner key, which never leaves this server.
-// Changing the rules stays owner-only (the owner's own key).
+// Reads are public. Asking needs a sign-in (email or Google, through Nuntio's Privy app): the token
+// is verified here, the request is recorded in Postgres (Neon) with a daily limit per person, and only
+// then forwarded with the agent's owner key, which never leaves this server. Approving, declining and
+// changing the rules stay with the owner (their own key): a visitor's request waits for them like any other.
 import {createRemoteJWKSet, jwtVerify} from "jose";
 import {neon} from "@neondatabase/serverless";
 
 const AGENT = process.env.AGENT_URL ?? "https://nuntio-allowance-b66vx.sprites.app";
 const ROUTES = /^(state|ask|statement|rules|approvals\/[a-z0-9]{1,16}\/(approve|decline))$/;
 const APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID ?? "";
-const ASKS_PER_DAY = 10, ACTIONS_PER_DAY = 40;
+const ASKS_PER_DAY = 10, ACTIONS_PER_DAY = 20;
 const jwks = APP_ID ? createRemoteJWKSet(new URL(`https://auth.privy.io/api/v1/apps/${APP_ID}/jwks.json`)) : null;
 const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
 
@@ -36,8 +36,9 @@ async function proxy(req: Request, ctx: {params: Promise<{path: string[]}>}) {
       const user = await signedInUser(req);
       if (!user) return json(401, {error: "Sign in to use the agent. Everything it does is public to read."});
       if (path === "rules") return json(403, {error: "Only the agent's owner can change its rules."});
+      if (path.startsWith("approvals")) return json(403, {error: "Only the agent's owner can approve or decline. Your request waits for them."});
       if (!sql || !process.env.AGENT_OWNER_KEY) return json(503, {error: "Public use isn't switched on yet."});
-      const action = path === "ask" ? "ask" : path.startsWith("approvals") ? path.split("/")[2] : "statement";
+      const action = path === "ask" ? "ask" : "statement";
       const [{asks, actions}] = await sql`select count(*) filter (where action = 'ask')::int as asks, count(*)::int as actions
         from allowance.usage where privy_id = ${user} and at > now() - interval '1 day'`;
       if (action === "ask" && asks >= ASKS_PER_DAY) return json(429, {error: `You've used today's ${ASKS_PER_DAY} requests. They reset 24 hours after each one.`});

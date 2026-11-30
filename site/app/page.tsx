@@ -52,7 +52,7 @@ const FAQ = [
   ["What is Jev?", "A decision model by TypeSafeAI. Instead of chatting, it answers a typed question with a probability. Allowance asks it one thing about every purchase, page and issue: is this what the owner asked for? Under 60%, the action waits for you."],
   ["Where does the agent run?", "On a Fly.io Sprite, a persistent Linux computer that sleeps when idle. This site is a Next.js app that shows what the agent does and forwards the owner’s requests to it."],
   ["Can the model change its own rules?", "No. The rules live in code the model never sees, and the model is not offered a tool that edits them. Only the owner’s key can change them, and every change leaves a receipt."],
-  ["Who can use the live agent?", "Anyone can read everything it did. Only its owner can ask it for something, approve what is waiting, or change the rules."],
+  ["Who can use the live agent?", "Anyone can read everything it did. Sign in with your email and you can ask it for things, 10 a day. Approving what waits and changing the rules stay with its owner."],
   ["Can I run my own?", "Yes. Clone the repository, connect Ollama Cloud and TypeSafeAI in your Fly.io organization, and run the setup script. It creates the Sprite, runs the tests there and starts the agent."],
 ];
 
