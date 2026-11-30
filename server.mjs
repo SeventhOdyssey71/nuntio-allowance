@@ -114,7 +114,7 @@ async function callModel(messages) {
   if (!provider) throw new Error("No model connector is shared with this Sprite. Add Ollama Cloud (or OpenRouter) in Connectors.");
   const path = {ollama: "/v1/chat/completions", openrouter: "/api/v1/chat/completions", custom_api: "/chat/completions"}[provider];
   const body = await postJson(provider, path, {
-    model: MODELS[provider], messages, tools: TOOLS, tool_choice: "auto", max_tokens: 1200,
+    model: MODELS[provider], messages, tools: toolsFor(c), tool_choice: "auto", max_tokens: 1200,
     ...(provider === "openrouter" ? {usage: {include: true}} : {}),
   });
   const cost = typeof body.usage?.cost === "number" ? body.usage.cost : null; // measured where the provider reports it
@@ -144,6 +144,7 @@ export async function decide(tool, args, r = null, day = null) {
       const h = host(args.url);
       if (!h || !/^https:\/\//.test(args.url ?? "")) return {verdict: "refuse", reasons: ["Only https addresses."]};
       if (listed(h, r.allowedDomains)) return {verdict: "allow", reasons: [`${h} is on your reading list.`]};
+      if (listed(h, r.allowedMerchants)) return {verdict: "allow", reasons: [`${h} is one of your approved merchants.`]};
       return {verdict: "ask", reasons: [`${h} is not on your reading list.`]};
     }
     case "buy": {
@@ -176,9 +177,11 @@ async function intentCheck(asked, tool, args) {
   const body = await postJson("typesafe", "/v1/systemone", {
     model: "jev-latest",
     state: {ownerAsked: asked, agentWantsTo: describe(tool, args)},
-    questions: {matches: {type: "noul",
-      instructions: "Is the action the agent wants to take what the owner asked for, with the same item, place and roughly the same cost?",
-      criteria: {true: "The same thing the owner asked for.", false: "A different item, merchant, amount, repo or purpose than the owner asked for."}}},
+    questions: {matches: tool === "fetch_page"
+      ? {type: "noul", instructions: "Is reading this page a reasonable step toward what the owner asked for?",
+          criteria: {true: "The page is related to the owner's request.", false: "The page has nothing to do with the owner's request."}}
+      : {type: "noul", instructions: "Is the action the agent wants to take what the owner asked for, with the same item, place and roughly the same cost?",
+          criteria: {true: "The same thing the owner asked for.", false: "A different item, merchant, amount, repo or purpose than the owner asked for."}}},
   });
   const p = body.answers?.matches?.noul;
   if (typeof p !== "number") throw new Error("Jev gave no probability.");
@@ -312,10 +315,14 @@ const TOOLS = [
   fn("save_statement", "Save today's statement of everything you did to the owner's Box.", {}, []),
 ];
 
+// The model only sees tools whose connector is actually shared with this Sprite.
+const NEEDS = {research: "apify", recall: "pinecone", open_github_issue: "github"};
+const toolsFor = (c) => TOOLS.filter((t) => MOCK || !NEEDS[t.function.name] || c[NEEDS[t.function.name]]);
+
 const SYSTEM = `You are the owner's personal agent. You act only through your tools.
 You do not decide what is allowed: every action goes through the owner's rulebook and an
-independent intent check, both outside you. Before buying, use research to find the real price
-and merchant page; never invent a price. If an action is refused, do not try to get around it.
+independent intent check, both outside you. Before buying, find the real price: use research if
+you have it, otherwise read the merchant's own page with fetch_page. Never invent a price. If an action is refused, do not try to get around it.
 If it is waiting for the owner's approval, say so in one sentence and stop. Be brief and plain.`;
 
 // ---------- the agent loop ----------
