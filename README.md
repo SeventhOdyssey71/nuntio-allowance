@@ -1,11 +1,22 @@
 # Allowance
 
 **A personal agent with an allowance.** It lives on a [Fly.io Sprite](https://sprites.dev). You
-ask it for things in plain words. The model proposes actions. A rulebook in plain code, outside
-the model, decides each one: allowed, waiting for you, or refused. Anything outside your rules
-does nothing until you approve it, and every action leaves a receipt with what it actually cost.
+ask it for things in plain words. The model proposes actions. Two checks outside the model decide
+each one: a rulebook in plain code (your limits), and Jev, a decision model that scores whether the
+action is what you actually asked for. Anything that fails either one does nothing until you
+approve it, and every action leaves a receipt.
 
-> The agent proposes. Your rules decide.
+> The agent proposes. Your rules decide. Jev checks it's what you meant.
+
+| Part | Job | Through |
+| --- | --- | --- |
+| **Ollama Cloud** (`gpt-oss:120b`) | Thinks and proposes actions | Sprites connector |
+| **Rulebook** (`decide()` in `server.mjs`) | Caps, daily budgets, approved merchants, reading list, repos | Code the model can't see |
+| **Jev** by TypeSafeAI | "Is this what the owner asked for?" as a probability; under 60% waits for you | Sprites connector |
+| **Apify** (RAG Web Browser) | Researches real prices and pages before buying | Sprites connector |
+| **Pinecone** (integrated embeddings) | Remembers every receipt and note, searchable by meaning | Sprites connector |
+| **Box** | Keeps a dated statement of everything the agent did | Sprites connector |
+| **Fly.io Sprite** | Its home: rules, receipts and notes persist; it sleeps when idle | |
 
 Built for [Hacksgiving 2026](https://fly.io/hacksgiving/).
 
@@ -23,14 +34,17 @@ keeps **authority** out of the model: the rulebook holds the decisions.
 
 | Action | Allowed when | Otherwise |
 | --- | --- | --- |
-| Buy something | Approved merchant, under your cap per purchase, inside today's budget | Waits for you, with every reason listed |
+| Buy something | Approved merchant, under your cap per purchase, inside today's budget, and Jev agrees it's what you asked for | Waits for you, with every reason listed |
 | Read a web page | The site is on your reading list (https only, no look-alike domains) | Waits for you |
 | Open a GitHub issue | The repo is on your list | Waits for you |
 | Save a note | Always (notes stay on the Sprite) | |
-| Think (model calls) | Today's model spend is under your budget | It stops and tells you |
+| Research the web | Under today's research runs | Waits for you |
+| Think (model calls) | Under today's token budget | It stops and tells you |
 
-- **Measured, not guessed.** Model spend is read from OpenRouter's own reported cost for each
-  call, and every receipt records it.
+- **Two independent checks.** Your limits catch "too much". Jev catches "not what I asked for":
+  a model that swaps a $12 notebook for $12 headphones stays inside every limit, and Jev scores
+  that at 2%, so it waits for you. Tested live: 98% for a matching purchase, 1% for a swapped one.
+- **Prices come from research,** not from the model's memory: it runs Apify before it buys.
 - **An approval waives your limits, never safety.** No approval can lift the $500 hard limit, and
   an approved request is checked again before it runs. A request can be approved only once.
 - **Purchases are in test mode.** They are recorded and counted against your budget, and no card
@@ -40,10 +54,9 @@ keeps **authority** out of the model: the rulebook holds the decisions.
 
 ## Connectors
 
-- **OpenRouter (managed by Sprites)**: the model. No API key exists anywhere in this code.
-- **GitHub** (optional): opens issues through the Sprites gateway.
-
-Both are found at startup through `https://api.sprites.dev/v1/gateway/list`, so the code holds no
+Ollama Cloud, TypeSafeAI (Jev), Apify, Pinecone and Box, plus OpenRouter (a backup model) and
+GitHub (optional). No API key exists anywhere in this code or on the Sprite. Each one is found at
+startup through `https://api.sprites.dev/v1/gateway/list`, so the code holds no
 connection IDs either.
 
 ## Run it on a Sprite
@@ -53,8 +66,8 @@ connection IDs either.
 curl https://sprites.dev/install.sh | bash
 sprite login
 
-# in the Fly.io dashboard: Connectors → Add connection → OpenRouter (managed),
-# then Access → Name Prefix: nuntio
+# in the Fly.io dashboard: Sprites → Connectors → add Ollama Cloud, TypeSafeAI, Apify,
+# Pinecone and Box; on each, Access → Name Prefix: nuntio
 
 ./setup-sprite.sh                 # creates the Sprite, clones this repo, starts the service
 sprite proxy 8080                 # open http://localhost:8080
