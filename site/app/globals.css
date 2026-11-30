@@ -10,6 +10,10 @@
   --color-solid: #121212;
   --color-solid-text: #ffffff;
   --color-link: #1f5bff;
+  --color-brand: #0649ff;
+  --color-brand-text: #ffffff;
+  --color-sun: #f2c14e;
+  --color-mist: #eef1f8;
   --color-allow: #12703f;
   --color-allow-surface: #e9f4ed;
   --color-ask: #8a5a00;
@@ -31,6 +35,10 @@
     --color-solid: #ededea;
     --color-solid-text: #0e0e0e;
     --color-link: #7c9cff;
+    --color-brand: #5b8cff;
+    --color-brand-text: #0e0e0e;
+    --color-sun: #e0b043;
+    --color-mist: #141821;
     --color-allow: #6fd49c;
     --color-allow-surface: #12241a;
     --color-ask: #f0c063;

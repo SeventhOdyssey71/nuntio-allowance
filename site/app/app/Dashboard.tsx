@@ -3,6 +3,7 @@ import Link from "next/link";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {Dither} from "../components/Dither";
 import {Mark} from "../components/Mark";
+import {useAuth} from "./Auth";
 
 type Rules = {purchaseCapUsd: number; purchaseBudgetUsdPerDay: number; modelTokensPerDay: number; researchPerDay: number; allowedMerchants: string[]; allowedDomains: string[]; githubRepos: string[]};
 type Receipt = {id: string; at: string; kind: string; what: string; costUsd: number | null; approvedBy?: string; test?: boolean; link?: string | null; sources?: string[]};
@@ -37,6 +38,9 @@ export function Dashboard() {
   const [notice, setNotice] = useState("");
   const keyRef = useRef("");
   keyRef.current = key;
+  const auth = useAuth();
+  const authRef = useRef(auth);
+  authRef.current = auth;
 
   useEffect(() => {
     const fromHash = new URLSearchParams(location.hash.slice(1)).get("key");
@@ -48,7 +52,8 @@ export function Dashboard() {
   }, []);
 
   const api = useCallback(async (path: string, init: RequestInit = {}) => {
-    const res = await fetch(`/api/${path}`, {...init, headers: {"content-type": "application/json", ...(keyRef.current ? {"x-owner-key": keyRef.current} : {})}});
+    const bearer = !keyRef.current && authRef.current.signedIn ? await authRef.current.token() : null;
+    const res = await fetch(`/api/${path}`, {...init, headers: {"content-type": "application/json", ...(keyRef.current ? {"x-owner-key": keyRef.current} : {}), ...(bearer ? {authorization: `Bearer ${bearer}`} : {})}});
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(body.error || res.statusText);
     return body;
@@ -92,6 +97,7 @@ export function Dashboard() {
   const lastJev = s?.ledger.find((x) => x.kind === "intent");
   const todayIso = s ? new Date().toISOString().slice(0, 10) : ""; // only after live data arrives (never during prerender)
   const owner = Boolean(key);
+  const canAct = owner || auth.signedIn;
   const stack = STACK.filter(([k]) => !["openrouter", "github", "custom_api"].includes(k) || s?.connectors[k]);
 
   return (
@@ -105,6 +111,11 @@ export function Dashboard() {
           <a className="nav" href="#rules"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" /></svg>My rules</a>
           <a className="nav" href={REPO}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4" /></svg>Code</a>
           <div className="fill" />
+          <div className="keybox">
+            {auth.signedIn
+              ? <><span className="label">Signed in</span><span className="muted" style={{overflowWrap: "anywhere"}}>{auth.who ?? "with Google"}</span><button type="button" onClick={auth.signOut}>Sign out</button></>
+              : <><span className="label">Use the agent</span><button type="button" className="primary" onClick={auth.signIn} disabled={!auth.ready} aria-busy={!auth.ready}>Sign in with Google</button></>}
+          </div>
           <div className="keybox">
             <span className="label">{owner ? "Owner key saved" : "Owner key"}</span>
             {owner ? <button type="button" onClick={() => { setKeyDraft(""); try { localStorage.removeItem("allowance-owner-key"); } catch {} setKey(""); }}>Forget my key</button> : <>
@@ -129,7 +140,7 @@ export function Dashboard() {
               <div className="chips" aria-label="Examples">
                 {CHIPS.map(([label, q]) => <button key={label} type="button" onClick={() => { (document.getElementById("q") as HTMLInputElement).value = q; ask(q); }}>{label}</button>)}
               </div>
-              {!owner && <p className="readonly"><b>You’re viewing the live agent.</b> Everything it did is public; only its owner can ask, approve or change rules.</p>}
+              {!canAct && <p className="readonly"><b>You’re viewing the live agent.</b> Everything it did is public. <button type="button" onClick={auth.signIn} disabled={!auth.ready} style={{minHeight: 32, padding: "0 10px", marginInlineStart: 4}}>Sign in with Google</button> to use it: 10 requests a day.</p>}
             </div>
             <div className="tiles">
               <div className="tile"><span className="label">Rulebook</span><span className="big">{usd(s?.rules.purchaseCapUsd ?? 25, 0)}</span><span className="muted">cap a purchase</span><span className="label">Hard limit</span><span className="muted">$500, no approval lifts it</span><Dither cell={4} blobs={[[0.3, 1.0, 0.6]]} /></div>
@@ -172,8 +183,8 @@ export function Dashboard() {
                     <div><strong>{describe(a.tool, a.args)}</strong></div>
                     {a.asked && <div className="muted">You asked: “{a.asked.slice(0, 160)}”</div>}
                     <div className="muted">{a.reasons.join(" ")}</div>
-                    {owner ? <div className="row"><button className="primary" type="button" onClick={() => decide(a.id, "approve")}>Approve and {a.tool === "buy" ? "buy" : "run"}</button><button type="button" onClick={() => decide(a.id, "decline")}>Decline</button></div>
-                      : <p className="muted">Only the owner can approve or decline.</p>}
+                    {canAct ? <div className="row"><button className="primary" type="button" onClick={() => decide(a.id, "approve")}>Approve and {a.tool === "buy" ? "buy" : "run"}</button><button type="button" onClick={() => decide(a.id, "decline")}>Decline</button></div>
+                      : <p className="muted">Sign in with Google to approve or decline.</p>}
                   </div></div>
                 )) : <p className="muted">Nothing is waiting. When the agent tries something outside the rules, or something Jev doubts was asked for, it lands here and nothing happens until the owner decides.</p>}
               </section>
