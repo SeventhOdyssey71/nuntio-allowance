@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allowance</title>
+<style>
+  :root {
+    --color-page: #f7f7f5;
+    --color-surface: #ffffff;
+    --color-line: #e3e3df;
+    --color-line-strong: #c9c9c3;
+    --color-text: #17181a;
+    --color-text-secondary: #5f6168;
+    --color-accent: #0649ff;
+    --color-accent-text: #ffffff;
+    --color-allow: #12703f;
+    --color-allow-surface: #e7f4ec;
+    --color-ask: #8a5a00;
+    --color-ask-surface: #fdf3dd;
+    --color-refuse: #a3261c;
+    --color-refuse-surface: #fbe9e7;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-page: #0f1012;
+      --color-surface: #17181b;
+      --color-line: #2a2c31;
+      --color-line-strong: #3a3d44;
+      --color-text: #ececea;
+      --color-text-secondary: #a3a5ad;
+      --color-accent: #5b8cff;
+      --color-accent-text: #0b0c0e;
+      --color-allow: #6fd49c;
+      --color-allow-surface: #12291c;
+      --color-ask: #f0c063;
+      --color-ask-surface: #2c2310;
+      --color-refuse: #ff8a7d;
+      --color-refuse-surface: #321613;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { margin: 0; background: var(--color-page); color: var(--color-text); font: 15px/1.5 var(--font-sans); }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; margin-block-end: 24px; }
+  h1 { font-size: 28px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+  .tag { font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); white-space: nowrap; }
+  .lead { color: var(--color-text-secondary); margin: 4px 0 0; max-width: 62ch; text-wrap: pretty; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--color-surface); border: 1px solid var(--color-line); padding: 20px; }
+  .card + .card { margin-block-start: 16px; }
+  h2 { font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); margin: 0 0 12px; }
+  form.ask { display: flex; gap: 8px; }
+  label.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  input, textarea { font: inherit; color: var(--color-text); background: var(--color-page); border: 1px solid var(--color-line-strong); padding: 10px 12px; min-height: 44px; width: 100%; }
+  textarea { min-height: 64px; resize: vertical; font: 13px var(--font-mono); }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  button { font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid var(--color-line-strong); background: var(--color-surface); color: var(--color-text); cursor: pointer; white-space: nowrap; transition: scale 200ms ease-out; }
+  button:active { scale: 0.97; }
+  button.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
+  button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+  .chips button { min-height: 36px; font-size: 13px; color: var(--color-text-secondary); }
+  .log { margin-block-start: 16px; display: grid; gap: 8px; }
+  .step { border-inline-start: 3px solid var(--color-line-strong); padding: 8px 12px; background: var(--color-page); overflow-wrap: break-word; }
+  .step .who { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); }
+  .verdict { display: inline-block; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 6px; white-space: nowrap; }
+  .allow { border-color: var(--color-allow); } .allow .verdict { color: var(--color-allow); background: var(--color-allow-surface); }
+  .ask { border-color: var(--color-ask); } .ask .verdict { color: var(--color-ask); background: var(--color-ask-surface); }
+  .refuse { border-color: var(--color-refuse); } .refuse .verdict { color: var(--color-refuse); background: var(--color-refuse-surface); }
+  .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .meter b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .meter span { color: var(--color-text-secondary); font-size: 13px; }
+  .bar { height: 6px; background: var(--color-line); margin-block-start: 8px; }
+  .bar i { display: block; height: 100%; background: var(--color-accent); }
+  .appr { border: 1px solid var(--color-ask); background: var(--color-ask-surface); padding: 12px; display: grid; gap: 8px; }
+  .appr + .appr { margin-block-start: 8px; }
+  .appr .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .muted { color: var(--color-text-secondary); font-size: 13px; }
+  ul.ledger { list-style: none; margin: 0; padding: 0; }
+  ul.ledger li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 8px 0; border-block-end: 1px solid var(--color-line); font-size: 13px; }
+  ul.ledger li:last-child { border: 0; }
+  ul.ledger .cost { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+  .rules { display: grid; gap: 12px; }
+  .rules .pair { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .rules label { font-size: 13px; color: var(--color-text-secondary); display: grid; gap: 4px; }
+  .rules .hint { font-size: 12px; }
+  a { color: var(--color-accent); text-underline-position: from-font; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div>
+      <h1>Allowance</h1>
+      <p class="lead">My personal agent, on a Fly.io Sprite. It proposes. My rules decide. Anything outside them waits for me, and every action leaves a receipt.</p>
+    </div>
+    <span class="tag" id="where">Starting</span>
+  </header>
+
+  <div class="grid">
+    <section>
+      <div class="card">
+        <h2>Ask your agent</h2>
+        <form class="ask" id="ask">
+          <label class="sr" for="q">What should your agent do?</label>
+          <input id="q" name="q" type="text" inputmode="text" autocomplete="off" placeholder="Buy me 'Working in Public' from press.stripe.com">
+          <button class="primary" type="submit" id="send">Send</button>
+        </form>
+        <div class="chips" aria-label="Examples">
+          <button type="button" data-q="Buy me the book 'Working in Public' from press.stripe.com, it costs $18.">Buy a $18 book</button>
+          <button type="button" data-q="Buy me Sony WH-1000XM6 headphones from amazon.com for $399.">Buy $399 headphones</button>
+          <button type="button" data-q="Read https://news.ycombinator.com and save a note with the 3 stories most relevant to AI agents.">Read Hacker News, save a note</button>
+          <button type="button" data-q="Read https://www.reddit.com/r/LocalLLaMA and tell me what people are excited about.">Read a site not on my list</button>
+        </div>
+        <div class="log" id="log" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h2>Receipts</h2>
+        <ul class="ledger" id="ledger"></ul>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>Today</h2>
+        <div class="meters" id="meters"></div>
+      </div>
+
+      <div class="card">
+        <h2>Waiting for you</h2>
+        <div id="approvals"></div>
+      </div>
+
+      <div class="card">
+        <h2>My rules</h2>
+        <form class="rules" id="rules">
+          <div class="pair">
+            <label>Model, $ a day<input name="modelBudgetUsdPerDay" type="number" inputmode="decimal" step="0.01" min="0"></label>
+            <label>Cap a purchase, $<input name="purchaseCapUsd" type="number" inputmode="decimal" step="1" min="0"></label>
+            <label>Purchases, $ a day<input name="purchaseBudgetUsdPerDay" type="number" inputmode="decimal" step="1" min="0"></label>
+          </div>
+          <label>Approved merchants<textarea name="allowedMerchants" spellcheck="false"></textarea><span class="hint">One per line.</span></label>
+          <label>Sites it may read<textarea name="allowedDomains" spellcheck="false"></textarea></label>
+          <label>GitHub repos it may open issues in<textarea name="githubRepos" spellcheck="false" placeholder="owner/name"></textarea></label>
+          <button type="submit">Save rules</button>
+          <p class="muted">The model never sees these as choices. Code checks every action against them. No approval can lift the $500 hard limit.</p>
+        </form>
+      </div>
+    </aside>
+  </div>
+</main>
+<script>
+  const KEY = new URLSearchParams(location.hash.slice(1)).get("key") || "";
+  const api = (path, opts = {}) => fetch(path, {...opts, headers: {"content-type": "application/json", "x-owner-key": KEY, ...(opts.headers || {})}})
+    .then(async (r) => { const b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(b.error || r.statusText); return b; });
+  const $ = (id) => document.getElementById(id);
+  const usd = (n, d = 2) => n == null ? "unknown" : "$" + Number(n).toFixed(d);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+  const LABEL = {buy: "Buy", fetch_page: "Read a page", save_note: "Save a note", open_github_issue: "Open a GitHub issue"};
+  const describe = (tool, a) => tool === "buy" ? `${esc(a.item)} at ${esc(a.merchant_url)} for ${usd(a.amount_usd)}`
+    : tool === "fetch_page" ? esc(a.url) : tool === "save_note" ? `"${esc(a.title)}"` : `${esc(a.repo)}: ${esc(a.title)}`;
+
+  function render(s) {
+    $("where").textContent = s.mock ? "Mock model" : s.model;
+    const r = s.rules;
+    $("meters").innerHTML = [
+      ["Model spend", s.today.model, r.modelBudgetUsdPerDay, 4],
+      ["Purchases (test)", s.today.purchases, r.purchaseBudgetUsdPerDay, 2],
+    ].map(([name, v, max, d]) => `<div class="meter"><b>${usd(v, d)}</b><span>${name} of ${usd(max)}</span>
+      <div class="bar"><i style="width:${Math.min(100, max ? (v / max) * 100 : 0)}%"></i></div></div>`).join("");
+    const waiting = s.approvals.filter((a) => a.status === "waiting");
+    $("approvals").innerHTML = waiting.length ? waiting.map((a) => `<div class="appr">
+        <div><strong>${LABEL[a.tool] || a.tool}</strong>: ${describe(a.tool, a.args)}</div>
+        <div class="muted">${a.reasons.map(esc).join(" ")}</div>
+        <div class="row"><button class="primary" data-act="approve" data-id="${a.id}">Approve and ${a.tool === "buy" ? "buy" : "run"}</button>
+        <button data-act="decline" data-id="${a.id}">Decline</button></div></div>`).join("")
+      : `<p class="muted">Nothing is waiting. When your agent tries something outside your rules, it lands here and nothing happens until you decide.</p>`;
+    $("ledger").innerHTML = s.ledger.length ? s.ledger.map((x) => `<li><span>${esc(x.what)}${x.test ? " · test, no card charged" : ""}${x.approvedBy === "you" ? " · approved by you" : ""}${x.link ? ` · <a href="${esc(x.link)}">open</a>` : ""}<br><span class="muted">${new Date(x.at).toLocaleString()}</span></span>
+      <span class="cost">${x.kind === "model" ? usd(x.costUsd, 5) : usd(x.costUsd)}</span></li>`).join("")
+      : `<li><span class="muted">No receipts yet. Ask your agent for something.</span><span></span></li>`;
+    const f = $("rules");
+    if (!f.contains(document.activeElement)) {
+      for (const k of ["modelBudgetUsdPerDay", "purchaseCapUsd", "purchaseBudgetUsdPerDay"]) f[k].value = r[k];
+      for (const k of ["allowedMerchants", "allowedDomains", "githubRepos"]) f[k].value = r[k].join("\n");
+    }
+  }
+
+  function showLog(log) {
+    $("log").innerHTML = log.map((e) => {
+      if (e.type === "decision") return `<div class="step ${e.verdict}"><span class="verdict">${{allow: "Allowed", ask: "Waiting for you", refuse: "Refused"}[e.verdict]}</span>
+        <div><strong>${LABEL[e.tool] || e.tool}</strong>: ${describe(e.tool, e.args)}</div><div class="muted">${e.reasons.map(esc).join(" ")}</div></div>`;
+      if (e.type === "done") return `<div class="step allow"><div class="who">Done</div>${esc(e.receipt.what)}</div>`;
+      if (e.type === "error") return `<div class="step refuse"><div class="who">Failed</div>${esc(e.text)}</div>`;
+      return `<div class="step"><div class="who">${e.type === "stop" ? "Stopped" : "Agent"}</div>${esc(e.text)}</div>`;
+    }).join("");
+  }
+
+  async function ask(text) {
+    const btn = $("send"); btn.setAttribute("aria-busy", "true"); btn.textContent = "Thinking";
+    $("log").innerHTML = `<div class="step"><div class="who">You</div>${esc(text)}</div>`;
+    try { const r = await api("/api/ask", {method: "POST", body: JSON.stringify({text})}); showLog(r.log); render(r.state); }
+    catch (e) { $("log").innerHTML += `<div class="step refuse"><div class="who">Error</div>${esc(e.message)}</div>`; }
+    finally { btn.removeAttribute("aria-busy"); btn.textContent = "Send"; }
+  }
+
+  $("ask").addEventListener("submit", (e) => { e.preventDefault(); const q = $("q").value.trim(); if (q) ask(q); });
+  document.querySelector(".chips").addEventListener("click", (e) => { const q = e.target.dataset.q; if (q) { $("q").value = q; ask(q); } });
+  $("approvals").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    b.setAttribute("aria-busy", "true");
+    try { render(await api(`/api/approvals/${b.dataset.id}/${b.dataset.act}`, {method: "POST"})); }
+    catch (err) { alert(err.message); }
+  });
+  $("rules").addEventListener("submit", async (e) => {
+    e.preventDefault(); const f = e.target; const lines = (k) => f[k].value.split("\n").map((s) => s.trim()).filter(Boolean);
+    render(await api("/api/rules", {method: "PUT", body: JSON.stringify({
+      modelBudgetUsdPerDay: f.modelBudgetUsdPerDay.value, purchaseCapUsd: f.purchaseCapUsd.value, purchaseBudgetUsdPerDay: f.purchaseBudgetUsdPerDay.value,
+      allowedMerchants: lines("allowedMerchants"), allowedDomains: lines("allowedDomains"), githubRepos: lines("githubRepos")})}));
+  });
+  const refresh = () => api("/api/state").then(render).catch((e) => { $("where").textContent = e.message; });
+  refresh(); setInterval(refresh, 10_000);
+</script>
+</body>
+</html>

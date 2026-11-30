@@ -1,0 +1,86 @@
+# Allowance
+
+**A personal agent with an allowance.** It lives on a [Fly.io Sprite](https://sprites.dev). You
+ask it for things in plain words. The model proposes actions. A rulebook in plain code, outside
+the model, decides each one: allowed, waiting for you, or refused. Anything outside your rules
+does nothing until you approve it, and every action leaves a receipt with what it actually cost.
+
+> The agent proposes. Your rules decide.
+
+Built for [Hacksgiving 2026](https://fly.io/hacksgiving/).
+
+## Why
+
+Personal agents are useful the moment they can act: buy the book, read the page, open the issue.
+They are trusted the moment you know they can't go further than you said. Most agents put the
+limits in the prompt, which is a suggestion. Allowance puts them in code the model can't see,
+argue with or rewrite.
+
+Sprites already keep **credentials** out of the computer: connectors hold the tokens. Allowance
+keeps **authority** out of the model: the rulebook holds the decisions.
+
+## What it does
+
+| Action | Allowed when | Otherwise |
+| --- | --- | --- |
+| Buy something | Approved merchant, under your cap per purchase, inside today's budget | Waits for you, with every reason listed |
+| Read a web page | The site is on your reading list (https only, no look-alike domains) | Waits for you |
+| Open a GitHub issue | The repo is on your list | Waits for you |
+| Save a note | Always (notes stay on the Sprite) | |
+| Think (model calls) | Today's model spend is under your budget | It stops and tells you |
+
+- **Measured, not guessed.** Model spend is read from OpenRouter's own reported cost for each
+  call, and every receipt records it.
+- **An approval waives your limits, never safety.** No approval can lift the $500 hard limit, and
+  an approved request is checked again before it runs. A request can be approved only once.
+- **Purchases are in test mode.** They are recorded and counted against your budget, and no card
+  is charged. The Link Agent Payments connector (US and Canada) is the next step for real cards.
+- **It persists.** Rules, receipts, approvals and notes live on the Sprite's disk. The Sprite
+  sleeps when idle and wakes, remembering everything, on the next request.
+
+## Connectors
+
+- **OpenRouter (managed by Sprites)**: the model. No API key exists anywhere in this code.
+- **GitHub** (optional): opens issues through the Sprites gateway.
+
+Both are found at startup through `https://api.sprites.dev/v1/gateway/list`, so the code holds no
+connection IDs either.
+
+## Run it on a Sprite
+
+```sh
+# once: install the Sprites CLI and sign in
+curl https://sprites.dev/install.sh | bash
+sprite login
+
+# in the Fly.io dashboard: Connectors → Add connection → OpenRouter (managed),
+# then Access → Name Prefix: nuntio
+
+./setup-sprite.sh                 # creates the Sprite, clones this repo, starts the service
+sprite proxy 8080                 # open http://localhost:8080
+```
+
+The Sprite's URL stays private (Sprites token only). To make it public, set `OWNER_KEY` in the
+service first and open the page as `https://<sprite-url>/#key=<OWNER_KEY>`.
+
+## Run it on your laptop (mock model)
+
+```sh
+npm run dev      # http://localhost:8080, a scripted model so you can try the rules
+npm test         # the rulebook's tests
+```
+
+No dependencies. Node 20 or newer.
+
+## Files
+
+- `server.mjs`: the rulebook (`decide`), the agent loop, the actions, receipts, the HTTP API.
+- `public/index.html`: the page: ask, today's spend, waiting for you, your rules, receipts.
+- `test.mjs`: what the rulebook allows, asks about and refuses.
+
+## Where it comes from
+
+The idea comes from [Nuntio](https://nuntio.finance), my Monad Metropolis project: shared
+spending accounts where every spender, human or AI, is held to the same onchain rules. This repo
+is new code, written during Hacksgiving week, that takes that idea off the blockchain and into a
+personal agent on a Sprite.
