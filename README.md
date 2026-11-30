@@ -43,7 +43,8 @@ keeps **authority** out of the model: the rulebook holds the decisions.
 
 - **Two independent checks.** Your limits catch "too much". Jev catches "not what I asked for":
   a model that swaps a $12 notebook for $12 headphones stays inside every limit, and Jev scores
-  that at 2%, so it waits for you. Tested live: 98% for a matching purchase, 1% for a swapped one.
+  that at 2%, so it waits for you. Measured live on jev-1.14.0: 98% for the book you asked for,
+  2% for the swapped headphones, 1% for $399 headphones when you asked for an $18 book.
 - **Prices come from research,** not from the model's memory: it runs Apify before it buys.
 - **An approval waives your limits, never safety.** No approval can lift the $500 hard limit, and
   an approved request is checked again before it runs. A request can be approved only once.
