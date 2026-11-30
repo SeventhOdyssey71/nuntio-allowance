@@ -7,6 +7,7 @@ Anything outside your rules waits for you, and every action leaves a receipt.
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/).
 
 **[▶ Watch the 45-second demo](https://github.com/SeventhOdyssey71/nuntio-allowance/releases/download/v1.0/allowance-demo.mp4)**, recorded from the live agent on its Sprite.
+**[Open the live site](https://nuntio-allowance.fly.dev)**: the landing page and the agent's live dashboard (Next.js on Fly Machines; the agent itself runs on its Sprite). Everything the agent did is public to read; only its owner can ask, approve or change rules.
 
 ![The Allowance dashboard on its Sprite, after a real run](docs/screenshots/dashboard.jpg)
 
@@ -139,8 +140,8 @@ curl https://sprites.dev/install.sh | bash && sprite login
 sprite proxy -s nuntio-allowance 8080
 ```
 
-The Sprite's URL is private by default. Before making it public, set `OWNER_KEY` on the service and
-open the dashboard as `/app#key=<OWNER_KEY>`.
+Reads are public; asking, approving, declining and changing rules need the owner's key, kept in
+`~/.allowance-owner-key` on the Sprite (or `OWNER_KEY`). Open the dashboard as `/app#key=<key>` once, or paste it in the sidebar.
 
 ## Honest limits
 
@@ -148,7 +149,8 @@ open the dashboard as `/app#key=<OWNER_KEY>`.
   Real single-use cards come next through the Link Agent Payments connector (US and Canada).
 - **Apify, Pinecone and Box are written in but were not connected** for the demo. The page marks them
   "not connected", and the model is only offered tools whose connector is present.
-- **One owner, one Sprite.** Approvals and budgets are per agent; there is no multi-user account.
+- **One owner, one Sprite.** Approvals and budgets are per agent; there is no multi-user account. Anyone can read
+  what the agent did; only the owner's key can make it act.
 
 ## Files
 
@@ -159,6 +161,7 @@ open the dashboard as `/app#key=<OWNER_KEY>`.
 | `public/style.css` · `public/dither.js` | Design tokens and the ordered-dither pixel art |
 | `test.mjs` | 11 tests: the rulebook and the agent loop |
 | `setup-sprite.sh` | Create the Sprite, deploy, test there, start the service |
+| `site/` | The public site: Next.js 16 on Fly Machines, landing page and live dashboard, proxying the agent's routes to its Sprite |
 | `film/` | The demo film in code (Remotion + three.js) and the recorder that drives the live page |
 | `docs/proof/` | Every measurement on this page, as raw files |
 

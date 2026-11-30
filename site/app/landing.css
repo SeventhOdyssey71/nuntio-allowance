@@ -1,0 +1,64 @@
+/* Landing page, scoped to .landing */
+.landing {
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 32px; border-block-end: 1px solid var(--color-line); }
+  .brand { display: flex; align-items: center; gap: 10px; font: 500 15px var(--font-mono); letter-spacing: 0.06em; color: var(--color-text); text-decoration: none; }
+  .brand svg { width: 22px; height: 22px; }
+  .top nav { display: flex; gap: 24px; align-items: center; }
+  .top nav a { color: var(--color-text-secondary); text-decoration: none; font-size: 15px; }
+  .top nav a.btn { color: var(--color-solid-text); }
+  @media (hover: hover) { .top nav a:hover { color: var(--color-text); } .top nav a.btn:hover { color: var(--color-solid-text); } }
+  @media (max-width: 720px) { .top { padding: 14px 16px; } .top nav .hide-sm { display: none; } }
+  .hero { display: grid; grid-template-columns: 56px minmax(0, 1fr); border-block-end: 1px solid var(--color-line); }
+  .rail { border-inline-end: 1px solid var(--color-line); display: flex; justify-content: center; padding-block-start: 32px; }
+  .rail span { writing-mode: vertical-rl; font: 11px var(--font-mono); letter-spacing: 0.08em; color: var(--color-text-secondary); }
+  .hero-inner { padding: 72px 48px 64px; }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } .rail { display: none; } .hero-inner { padding: 48px 16px; } }
+  h1 { font-weight: 500; font-size: clamp(48px, 8.2vw, 128px); line-height: 0.92; letter-spacing: -0.045em; margin: 18px 0 28px; max-width: 13ch; text-wrap: balance; }
+  .lead { font-size: 20px; color: var(--color-text-secondary); max-width: 40rem; margin: 0 0 40px; text-wrap: pretty; }
+  .bigl { display: flex; flex-wrap: wrap; gap: 16px 56px; }
+  .bigl a { font-weight: 500; font-size: clamp(32px, 4.4vw, 64px); letter-spacing: -0.035em; color: var(--color-text); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 10px; }
+  @media (hover: hover) { .bigl a:hover { color: var(--color-link); } }
+  .os { position: relative; background: var(--color-pink); padding: 32px; border-block-end: 1px solid var(--color-line); }
+  .os-frame { position: relative; max-width: 1180px; margin: 0 auto; min-height: 560px; border: 1px solid #121212; }
+  .os-frame canvas { position: absolute; inset: 0; }
+  .os-tag { position: absolute; top: -1px; left: -1px; background: #121212; color: var(--color-pink); font: 13px var(--font-mono); padding: 3px 8px; letter-spacing: 0.04em; }
+  .os .win { position: absolute; }
+  .w-rules { left: 6%; top: 18%; width: 250px; }
+  .w-jev { left: 30%; top: 8%; width: 300px; }
+  .w-clock { right: 3%; top: 6%; width: 230px; }
+  .w-table { left: 26%; top: 34%; width: min(620px, 64%); }
+  .big { font-size: 30px; line-height: 1; padding: 2px 6px; background: #121212; color: #f1f1ee; display: inline-block; margin-block-end: 6px; }
+  .trow { display: grid; grid-template-columns: 1.6fr 0.7fr 1fr 0.6fr; align-items: center; gap: 12px; padding: 12px 0; border-block-end: 1px solid #121212; font-size: 13px; }
+  .trow:last-child { border: 0; }
+  .trow .slider { position: relative; height: 1px; background: #121212; }
+  .trow .slider i { position: absolute; top: -5px; width: 10px; height: 10px; background: #121212; }
+  .trow .v { text-align: end; font-variant-numeric: tabular-nums; }
+  @media (max-width: 860px) {
+    .os-frame { min-height: 0; display: grid; gap: 16px; padding: 48px 12px 16px; }
+    .os .win { position: relative; inset: auto; width: auto; }
+  }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block-end: 1px solid var(--color-line); }
+  .grid > div { padding: 40px 32px; border-inline-end: 1px solid var(--color-line); }
+  .grid > div:last-child { border-inline-end: 0; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .grid > div { border-inline-end: 0; border-block-end: 1px solid var(--color-line); padding: 32px 16px; } }
+  h2 { font-weight: 500; font-size: clamp(34px, 4vw, 56px); letter-spacing: -0.04em; line-height: 1; margin: 0; text-wrap: balance; }
+  h3 { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; margin: 14px 0 8px; }
+  .grid p { color: var(--color-text-secondary); margin: 0; text-wrap: pretty; }
+  .sec-head { padding: 72px 32px 32px; border-block-end: 1px solid var(--color-line); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+  .sec-head p { color: var(--color-text-secondary); max-width: 36rem; margin: 0; text-wrap: pretty; }
+  @media (max-width: 720px) { .sec-head { padding: 48px 16px 24px; } }
+  .stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block-end: 1px solid var(--color-line); }
+  .stack > div { padding: 28px 32px; border-inline-end: 1px solid var(--color-line); border-block-end: 1px solid var(--color-line); min-height: 150px; display: grid; align-content: space-between; gap: 18px; }
+  .stack > div:nth-child(3n) { border-inline-end: 0; }
+  .stack > div:nth-last-child(-n+3) { border-block-end: 0; }
+  .stack b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; }
+  .stack span { color: var(--color-text-secondary); font-size: 15px; }
+  @media (max-width: 860px) { .stack { grid-template-columns: 1fr; } .stack > div { border-inline-end: 0; border-block-end: 1px solid var(--color-line) !important; padding: 24px 16px; } }
+  .closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-block-end: 1px solid var(--color-line); }
+  .closing > div { padding: 72px 32px; }
+  .closing > div + div { border-inline-start: 1px solid var(--color-line); position: relative; min-height: 280px; padding: 0; }
+  @media (max-width: 860px) { .closing { grid-template-columns: 1fr; } .closing > div { padding: 48px 16px; } .closing > div + div { border: 0; border-block-start: 1px solid var(--color-line); } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  footer { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; padding: 24px 32px 40px; color: var(--color-text-secondary); font-size: 14px; }
+  footer a { color: var(--color-text-secondary); }
+}
