@@ -21,7 +21,7 @@ const DATA = process.env.DATA_DIR ?? new URL("./data/", import.meta.url).pathnam
 const MOCK = process.env.MOCK_MODEL === "true"; // local testing off a Sprite
 const OWNER_KEY = process.env.OWNER_KEY ?? ""; // set before making the Sprite URL public
 const GATEWAY = "https://api.sprites.dev/v1/gateway";
-const MODELS = {ollama: process.env.OLLAMA_MODEL ?? "gpt-oss:120b", openrouter: process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-4.5"};
+const MODELS = {ollama: process.env.OLLAMA_MODEL ?? "gpt-oss:120b", openrouter: process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-4.5", custom_api: process.env.CUSTOM_MODEL ?? "kimi-k2.6"};
 const PINECONE_INDEX = process.env.PINECONE_INDEX ?? "allowance-memory";
 const INTENT_MIN = 0.6; // below this, Jev doubts the action matches the request: it waits for you
 
@@ -82,7 +82,7 @@ async function connectors() {
     for (const row of rows) {
       if (!row?.gateway_base_url) continue; // available but not connected
       const id = String(row.provider ?? row.provider_id ?? row.slug ?? row.type ?? row.name ?? "").toLowerCase();
-      for (const key of ["ollama", "openrouter", "typesafe", "apify", "pinecone", "box", "github"])
+      for (const key of ["ollama", "openrouter", "custom_api", "typesafe", "apify", "pinecone", "box", "github"])
         if (id.includes(key) && !found[key]) found[key] = row.gateway_base_url.replace(/\/$/, "");
     }
   }
@@ -108,15 +108,18 @@ const postJson = (provider, path, data, headers = {}) =>
 async function callModel(messages) {
   if (MOCK) return mockModel(messages);
   const c = await connectors();
-  const provider = c.ollama ? "ollama" : c.openrouter ? "openrouter" : null;
+  // Ollama Cloud first; OpenRouter; or any OpenAI-compatible API added as a Custom API connector
+  // whose base URL ends in /v1 (for example Kimi at https://api.moonshot.ai/v1).
+  const provider = c.ollama ? "ollama" : c.openrouter ? "openrouter" : c.custom_api ? "custom_api" : null;
   if (!provider) throw new Error("No model connector is shared with this Sprite. Add Ollama Cloud (or OpenRouter) in Connectors.");
-  const path = provider === "ollama" ? "/v1/chat/completions" : "/api/v1/chat/completions";
+  const path = {ollama: "/v1/chat/completions", openrouter: "/api/v1/chat/completions", custom_api: "/chat/completions"}[provider];
   const body = await postJson(provider, path, {
     model: MODELS[provider], messages, tools: TOOLS, tool_choice: "auto", max_tokens: 1200,
     ...(provider === "openrouter" ? {usage: {include: true}} : {}),
   });
   const cost = typeof body.usage?.cost === "number" ? body.usage.cost : null; // measured where the provider reports it
-  await receipt({kind: "model", what: `Thought with ${MODELS[provider]} on ${provider === "ollama" ? "Ollama Cloud" : "OpenRouter"}`, costUsd: cost, tokens: body.usage?.total_tokens ?? 0});
+  const where = {ollama: "Ollama Cloud", openrouter: "OpenRouter", custom_api: "a Custom API connector"}[provider];
+  await receipt({kind: "model", what: `Thought with ${MODELS[provider]} on ${where}`, costUsd: cost, tokens: body.usage?.total_tokens ?? 0});
   return body.choices?.[0]?.message ?? {content: "(no answer)"};
 }
 
@@ -404,7 +407,7 @@ async function state() {
   const c = await connectors().catch(() => ({}));
   return {
     rules: await rules(), mock: MOCK,
-    model: c.ollama ? `${MODELS.ollama} · Ollama Cloud` : c.openrouter ? `${MODELS.openrouter} · OpenRouter` : MOCK ? "mock model" : "no model connected",
+    model: c.ollama ? `${MODELS.ollama} · Ollama Cloud` : c.openrouter ? `${MODELS.openrouter} · OpenRouter` : c.custom_api ? `${MODELS.custom_api} · Custom API` : MOCK ? "mock model" : "no model connected",
     connectors: Object.fromEntries(["ollama", "openrouter", "typesafe", "apify", "pinecone", "box", "github"].map((k) => [k, Boolean(c[k]) || MOCK])),
     approvals: (await approvals()).slice(0, 30),
     ledger: (await readLedger()).filter((r) => r.kind !== "model").slice(-80).reverse(),
