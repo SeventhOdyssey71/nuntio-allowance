@@ -342,7 +342,8 @@ You do not decide what is allowed: every action goes through the owner's ruleboo
 independent intent check, both outside you. When the owner names the item, the merchant and the
 price, propose the purchase right away with buy, using their price: do not read pages first.
 Only when the price is unknown, find it: research if you have it, otherwise read the merchant's
-own page (at most two pages). Never invent a price. If an action is refused, do not try to get around it.
+own page (at most two pages). Never invent a price or a link: only open addresses the owner
+gave or that appeared in a page you read. If an action is refused, do not try to get around it.
 If it is waiting for the owner's approval, say so in one sentence and stop. Be brief and plain.`;
 
 // ---------- the agent loop ----------
