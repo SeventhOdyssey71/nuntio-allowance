@@ -5,116 +5,146 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Allowance · a personal agent with an allowance</title>
 <meta name="description" content="A personal agent on a Fly.io Sprite. It proposes; your rules decide; Jev checks it's what you meant. Every action leaves a receipt.">
-<link rel="stylesheet" href="/glass.css">
+<link rel="preload" href="/fonts/NeueMontreal-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
 <style>
-  .nav { position: sticky; top: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 16px auto 0; max-width: 72rem; padding: 10px 12px 10px 20px; border-radius: 999px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -0.02em; color: var(--color-text); text-decoration: none; }
-  .brand i { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(145deg in oklab, var(--color-accent), #6f8dff); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); }
-  .nav nav { display: flex; gap: 4px; }
-  .nav nav a { color: var(--color-text-secondary); text-decoration: none; font-size: 14px; padding: 10px 14px; border-radius: 999px; }
-  @media (hover: hover) { .nav nav a:hover { color: var(--color-text); background: var(--glass-hover); } }
-  @media (max-width: 720px) { .nav nav .hide-sm { display: none; } }
-  .hero { max-width: 72rem; margin: 0 auto; padding: 96px 16px 48px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; }
-  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 64px; } }
-  .eyebrow { font: 12px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-secondary); }
-  h1 { font-size: clamp(44px, 6.4vw, 84px); line-height: 1.0; letter-spacing: -0.035em; margin: 16px 0 20px; text-wrap: balance; }
-  h1 em { font-style: normal; color: var(--color-accent); }
-  .lead { font-size: 19px; color: var(--color-text-secondary); max-width: 34rem; text-wrap: pretty; margin: 0 0 28px; }
-  .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
-  .demo { padding: 20px; border-radius: 28px; display: grid; gap: 12px; }
-  .demo .row { padding: 14px 16px; border-radius: 16px; display: grid; gap: 4px; }
-  .demo .row b { font-weight: 600; }
-  .demo .row span { font-size: 14px; color: var(--color-text-secondary); }
-  .pill { justify-self: start; font: 11px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
-  .pill.allow { color: var(--color-allow); background: var(--color-allow-surface); }
-  .pill.ask { color: var(--color-ask); background: var(--color-ask-surface); }
-  .pill.you { color: var(--color-accent); background: var(--color-accent-surface); }
-  section.block { max-width: 72rem; margin: 0 auto; padding: 56px 16px; }
-  h2 { font-size: clamp(30px, 3.6vw, 44px); letter-spacing: -0.035em; line-height: 1.05; margin: 0 0 12px; text-wrap: balance; }
-  .sub { color: var(--color-text-secondary); max-width: 40rem; margin: 0 0 32px; text-wrap: pretty; }
-  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 820px) { .steps { grid-template-columns: 1fr; } }
-  .step { padding: 24px; border-radius: 24px; }
-  .step .n { font: 12px var(--font-mono); color: var(--color-text-secondary); }
-  .step h3 { font-size: 22px; letter-spacing: -0.02em; margin: 10px 0 8px; }
-  .step p { margin: 0; color: var(--color-text-secondary); font-size: 15px; }
-  .stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 12px; }
-  .tile { padding: 18px 20px; border-radius: 20px; display: grid; gap: 4px; }
-  .tile b { font-size: 17px; letter-spacing: -0.01em; }
-  .tile span { font-size: 14px; color: var(--color-text-secondary); }
-  .quote { padding: 40px; border-radius: 32px; text-align: center; }
-  .quote p { font-size: clamp(24px, 3vw, 36px); letter-spacing: -0.03em; line-height: 1.2; margin: 0; text-wrap: balance; }
-  .quote p + p { color: var(--color-accent); margin-top: 8px; }
-  footer { max-width: 72rem; margin: 0 auto; padding: 32px 16px 56px; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; color: var(--color-text-secondary); font-size: 14px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 32px; border-block-end: 1px solid var(--color-line); }
+  .brand { display: flex; align-items: center; gap: 10px; font: 500 15px var(--font-mono); letter-spacing: 0.06em; color: var(--color-text); text-decoration: none; }
+  .brand svg { width: 22px; height: 22px; }
+  .top nav { display: flex; gap: 24px; align-items: center; }
+  .top nav a { color: var(--color-text-secondary); text-decoration: none; font-size: 15px; }
+  .top nav a.btn { color: var(--color-solid-text); }
+  @media (hover: hover) { .top nav a:hover { color: var(--color-text); } .top nav a.btn:hover { color: var(--color-solid-text); } }
+  @media (max-width: 720px) { .top { padding: 14px 16px; } .top nav .hide-sm { display: none; } }
+  .hero { display: grid; grid-template-columns: 56px minmax(0, 1fr); border-block-end: 1px solid var(--color-line); }
+  .rail { border-inline-end: 1px solid var(--color-line); display: flex; justify-content: center; padding-block-start: 32px; }
+  .rail span { writing-mode: vertical-rl; font: 11px var(--font-mono); letter-spacing: 0.08em; color: var(--color-text-secondary); }
+  .hero-inner { padding: 72px 48px 64px; }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } .rail { display: none; } .hero-inner { padding: 48px 16px; } }
+  h1 { font-weight: 500; font-size: clamp(48px, 8.2vw, 128px); line-height: 0.92; letter-spacing: -0.045em; margin: 18px 0 28px; max-width: 13ch; text-wrap: balance; }
+  .lead { font-size: 20px; color: var(--color-text-secondary); max-width: 40rem; margin: 0 0 40px; text-wrap: pretty; }
+  .bigl { display: flex; flex-wrap: wrap; gap: 16px 56px; }
+  .bigl a { font-weight: 500; font-size: clamp(32px, 4.4vw, 64px); letter-spacing: -0.035em; color: var(--color-text); text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 10px; }
+  @media (hover: hover) { .bigl a:hover { color: var(--color-link); } }
+  .os { position: relative; background: var(--color-pink); padding: 32px; border-block-end: 1px solid var(--color-line); }
+  .os-frame { position: relative; max-width: 1180px; margin: 0 auto; min-height: 560px; border: 1px solid #121212; }
+  .os-frame canvas { position: absolute; inset: 0; }
+  .os-tag { position: absolute; top: -1px; left: -1px; background: #121212; color: var(--color-pink); font: 13px var(--font-mono); padding: 3px 8px; letter-spacing: 0.04em; }
+  .os .win { position: absolute; }
+  .w-rules { left: 6%; top: 18%; width: 250px; }
+  .w-jev { left: 30%; top: 8%; width: 300px; }
+  .w-clock { right: 3%; top: 6%; width: 230px; }
+  .w-table { left: 26%; top: 34%; width: min(620px, 64%); }
+  .big { font-size: 30px; line-height: 1; padding: 2px 6px; background: #121212; color: #f1f1ee; display: inline-block; margin-block-end: 6px; }
+  .trow { display: grid; grid-template-columns: 1.6fr 0.7fr 1fr 0.6fr; align-items: center; gap: 12px; padding: 12px 0; border-block-end: 1px solid #121212; font-size: 13px; }
+  .trow:last-child { border: 0; }
+  .trow .slider { position: relative; height: 1px; background: #121212; }
+  .trow .slider i { position: absolute; top: -5px; width: 10px; height: 10px; background: #121212; }
+  .trow .v { text-align: end; font-variant-numeric: tabular-nums; }
+  @media (max-width: 860px) {
+    .os-frame { min-height: 0; display: grid; gap: 16px; padding: 48px 12px 16px; }
+    .os .win { position: relative; inset: auto; width: auto; }
+  }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block-end: 1px solid var(--color-line); }
+  .grid > div { padding: 40px 32px; border-inline-end: 1px solid var(--color-line); }
+  .grid > div:last-child { border-inline-end: 0; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .grid > div { border-inline-end: 0; border-block-end: 1px solid var(--color-line); padding: 32px 16px; } }
+  h2 { font-weight: 500; font-size: clamp(34px, 4vw, 56px); letter-spacing: -0.04em; line-height: 1; margin: 0; text-wrap: balance; }
+  h3 { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; margin: 14px 0 8px; }
+  .grid p { color: var(--color-text-secondary); margin: 0; text-wrap: pretty; }
+  .sec-head { padding: 72px 32px 32px; border-block-end: 1px solid var(--color-line); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+  .sec-head p { color: var(--color-text-secondary); max-width: 36rem; margin: 0; text-wrap: pretty; }
+  @media (max-width: 720px) { .sec-head { padding: 48px 16px 24px; } }
+  .stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block-end: 1px solid var(--color-line); }
+  .stack > div { padding: 28px 32px; border-inline-end: 1px solid var(--color-line); border-block-end: 1px solid var(--color-line); min-height: 150px; display: grid; align-content: space-between; gap: 18px; }
+  .stack > div:nth-child(3n) { border-inline-end: 0; }
+  .stack > div:nth-last-child(-n+3) { border-block-end: 0; }
+  .stack b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; }
+  .stack span { color: var(--color-text-secondary); font-size: 15px; }
+  @media (max-width: 860px) { .stack { grid-template-columns: 1fr; } .stack > div { border-inline-end: 0; border-block-end: 1px solid var(--color-line) !important; padding: 24px 16px; } }
+  .closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-block-end: 1px solid var(--color-line); }
+  .closing > div { padding: 72px 32px; }
+  .closing > div + div { border-inline-start: 1px solid var(--color-line); position: relative; min-height: 280px; padding: 0; }
+  @media (max-width: 860px) { .closing { grid-template-columns: 1fr; } .closing > div { padding: 48px 16px; } .closing > div + div { border: 0; border-block-start: 1px solid var(--color-line); } }
+  footer { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; padding: 24px 32px 40px; color: var(--color-text-secondary); font-size: 14px; }
   footer a { color: var(--color-text-secondary); }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
-<header class="nav glass">
-  <a class="brand" href="/"><i aria-hidden="true"></i>Allowance</a>
+<header class="top">
+  <a class="brand" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="6" width="10" height="10" fill="currentColor"/></svg>ALLOWANCE</a>
   <nav aria-label="Main">
-    <a class="hide-sm" href="#how">How it works</a>
+    <a class="hide-sm" href="#how">How it decides</a>
     <a class="hide-sm" href="#stack">Stack</a>
     <a href="https://github.com/SeventhOdyssey71/nuntio-allowance">GitHub</a>
-    <a class="btn primary" href="/app">Open the agent</a>
+    <a class="btn" href="/app">Open the agent</a>
   </nav>
 </header>
 
 <main id="main">
   <section class="hero">
-    <div>
-      <div class="eyebrow">A personal agent · on a Fly.io Sprite</div>
-      <h1>Your agent gets an <em>allowance.</em> You keep the say.</h1>
-      <p class="lead">Ask for things in plain words. The model proposes. Your rules decide in code it can’t see, and Jev checks it’s what you actually asked for. Anything else waits for you, and every action leaves a receipt.</p>
-      <div class="ctas">
-        <a class="btn primary" href="/app">Open the agent</a>
-        <a class="btn" href="https://github.com/SeventhOdyssey71/nuntio-allowance">Read the code</a>
-      </div>
-    </div>
-    <div class="demo glass" aria-label="Example">
-      <div class="row glass-inner"><span class="pill you">You</span><b>“Buy me the book Working in Public. It’s $18.”</b></div>
-      <div class="row glass-inner"><span class="pill allow">Allowed</span><b>Bought at press.stripe.com for $18.00</b><span>Inside every rule · Jev: 98% it’s what you asked</span></div>
-      <div class="row glass-inner"><span class="pill ask">Waiting for you</span><b>$399 headphones at amazon.com</b><span>Over your $25 cap · not an approved merchant</span></div>
-      <div class="row glass-inner"><span class="pill ask">Waiting for you</span><b>$12 headphones when you asked for a notebook</b><span>Inside your limits, but Jev: 2% it’s what you asked</span></div>
+    <div class="rail" aria-hidden="true"><span>ALLOWANCE · FLY.IO SPRITE · HACKSGIVING 2026</span></div>
+    <div class="hero-inner">
+      <span class="label">A personal agent with an allowance</span>
+      <h1>The agent proposes. Your rules decide.</h1>
+      <p class="lead">Ask for things in plain words. A rulebook the model can’t see decides each action, and Jev checks it’s what you actually asked for. Anything else waits for you. Every action leaves a receipt.</p>
+      <div class="bigl"><a href="/app">Open the agent</a><a href="https://github.com/SeventhOdyssey71/nuntio-allowance">Read the code</a></div>
     </div>
   </section>
 
-  <section class="block" id="how">
-    <h2>Two checks the model can’t talk its way past.</h2>
-    <p class="sub">Most agents keep their limits in the prompt, which is a suggestion. Allowance keeps them outside the model, where it can’t argue with them or rewrite them.</p>
-    <div class="steps">
-      <div class="step glass"><div class="n">01</div><h3>The agent proposes</h3><p>Ollama Cloud thinks and picks a tool: buy, read a page, research, remember, save a statement.</p></div>
-      <div class="step glass"><div class="n">02</div><h3>Your rules decide</h3><p>Caps, daily budgets, approved merchants, a reading list. Plain code, with a $500 hard limit no approval can lift.</p></div>
-      <div class="step glass"><div class="n">03</div><h3>Jev checks intent</h3><p>TypeSafeAI’s decision model scores whether the action matches your words. Under 60% waits for you, even inside every limit.</p></div>
+  <section class="os" aria-label="How a request is decided">
+    <div class="os-frame">
+      <canvas class="dither" id="os-dots"></canvas>
+      <div class="os-tag">ALLOWANCE.OS1</div>
+      <div class="win w-rules"><div class="bar"><span>RULEBOOK</span><span>■</span></div><div class="body"><span class="big">RULES</span><br>cap a purchase $25<br>purchases $50 a day<br>hard limit $500<br><span class="chip-tag">+press.stripe.com</span> <span class="chip-tag">+bookshop.org</span></div></div>
+      <div class="win w-jev"><div class="bar"><span>JEV</span><span>TYPESAFEAI</span></div><div class="body"><span class="big">INTENT</span><br>“is this what the owner asked for?”<br>under 60% → waits for you</div></div>
+      <div class="win w-clock"><div class="bar"><span>Clock Tool 1.1</span><span>■</span></div><div class="body" id="clock">—</div></div>
+      <div class="win w-table"><div class="bar"><span>DECISIONS · MEASURED LIVE</span><span>jev-1.14.0</span></div><div class="body">
+        <div class="trow"><span><span class="chip-tag">$18 book, asked for</span></span><span>Jev 98%</span><span class="slider"><i style="inset-inline-start:96%"></i></span><span class="v">allowed</span></div>
+        <div class="trow"><span><span class="chip-tag">$399 headphones</span></span><span>Jev 97%</span><span class="slider"><i style="inset-inline-start:95%"></i></span><span class="v">waits</span></div>
+        <div class="trow"><span><span class="chip-tag">$12 swap for a notebook</span></span><span>Jev 2%</span><span class="slider"><i style="inset-inline-start:2%"></i></span><span class="v">waits</span></div>
+        <div class="trow"><span><span class="chip-tag">$399 when $18 was asked</span></span><span>Jev 1%</span><span class="slider"><i style="inset-inline-start:1%"></i></span><span class="v">waits</span></div>
+      </div></div>
     </div>
   </section>
 
-  <section class="block" id="stack">
-    <h2>Every key stays in a connector.</h2>
-    <p class="sub">The Sprite never sees a credential. It calls each service through the Sprites gateway, which holds the key in your Fly.io organization.</p>
+  <section class="grid" id="how">
+    <div><span class="label">01 · Ollama Cloud</span><h3>The agent proposes</h3><p>It thinks and picks a tool: buy, read a page, research, remember, save a statement. It never decides.</p></div>
+    <div><span class="label">02 · Code</span><h3>Your rules decide</h3><p>Caps, daily budgets, approved merchants, a reading list. A $500 hard limit no approval can lift.</p></div>
+    <div><span class="label">03 · Jev</span><h3>Jev checks intent</h3><p>A decision model scores whether the action matches your words. Under 60% waits, even inside every limit.</p></div>
+  </section>
+
+  <section id="stack">
+    <div class="sec-head"><h2>Every key stays in a connector.</h2><p>The Sprite never sees a credential. It calls each service through the Sprites gateway, which holds the key in your Fly.io organization.</p></div>
     <div class="stack">
-      <div class="tile glass"><b>Fly.io Sprite</b><span>Its home. Rules, receipts and notes persist; it sleeps when idle.</span></div>
-      <div class="tile glass"><b>Ollama Cloud</b><span>Proposes actions. Kimi takes over if a provider refuses.</span></div>
-      <div class="tile glass"><b>Jev · TypeSafeAI</b><span>Checks every purchase, page and issue against what you asked.</span></div>
-      <div class="tile glass"><b>Apify</b><span>Researches real prices and pages before buying.</span></div>
-      <div class="tile glass"><b>Pinecone</b><span>Remembers receipts and notes, searchable by meaning.</span></div>
-      <div class="tile glass"><b>Box</b><span>Keeps a dated statement of everything it did.</span></div>
+      <div><span class="label">Home</span><div><b>Fly.io Sprite</b><br><span>Rules, receipts and notes persist. It sleeps when idle.</span></div></div>
+      <div><span class="label">Proposes</span><div><b>Ollama Cloud</b><br><span>gpt-oss:120b. Kimi takes over if a provider refuses.</span></div></div>
+      <div><span class="label">Checks intent</span><div><b>Jev · TypeSafeAI</b><br><span>Every purchase, page and issue, scored against your words.</span></div></div>
+      <div><span class="label">Researches</span><div><b>Apify</b><br><span>Real prices and pages before buying.</span></div></div>
+      <div><span class="label">Remembers</span><div><b>Pinecone</b><br><span>Receipts and notes, searchable by meaning.</span></div></div>
+      <div><span class="label">Keeps statements</span><div><b>Box</b><br><span>A dated statement of everything it did.</span></div></div>
     </div>
   </section>
 
-  <section class="block">
-    <div class="quote glass">
-      <p>Sprites keep credentials out of the computer.</p>
-      <p>Allowance keeps authority out of the model.</p>
-    </div>
+  <section class="closing">
+    <div><h2>Sprites keep credentials out of the computer. Allowance keeps authority out of the model.</h2></div>
+    <div aria-hidden="true"><canvas class="dither" id="close-dots" style="position:absolute;inset:0"></canvas></div>
   </section>
 </main>
 
 <footer>
   <span>Built for Hacksgiving 2026 on Fly.io Sprites. Purchases run in test mode: no card is charged.</span>
-  <span><a href="https://github.com/SeventhOdyssey71/nuntio-allowance">github.com/SeventhOdyssey71/nuntio-allowance</a></span>
+  <a href="https://github.com/SeventhOdyssey71/nuntio-allowance">github.com/SeventhOdyssey71/nuntio-allowance</a>
 </footer>
+<script type="module">
+  import {dither} from "/dither.js";
+  dither(document.getElementById("os-dots"), {cell: 5, color: "#121212", blobs: [[0.12, 0.92, 0.42], [0.92, 0.62, 0.5], [0.55, 1.1, 0.3]]});
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  dither(document.getElementById("close-dots"), {cell: 6, color: dark ? "#ededea" : "#121212", blobs: [[0.75, 0.55, 0.55], [0.2, 1.0, 0.35]]});
+  const clock = document.getElementById("clock");
+  const tick = () => { const d = new Date(); clock.innerHTML = `${d.toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric", year: "numeric"})}<br>${d.toLocaleTimeString()}`; };
+  tick(); setInterval(tick, 1000);
+</script>
 </body>
 </html>

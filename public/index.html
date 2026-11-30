@@ -4,144 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Allowance · your agent</title>
-<link rel="stylesheet" href="/glass.css">
+<link rel="preload" href="/fonts/NeueMontreal-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
 <style>
-  :root {
-    --color-page: #f7f7f5;
-    --color-surface: #ffffff;
-    --color-line: #e3e3df;
-    --color-line-strong: #c9c9c3;
-    --color-text: #17181a;
-    --color-text-secondary: #5f6168;
-    --color-accent: #0649ff;
-    --color-accent-text: #ffffff;
-    --color-allow: #12703f;
-    --color-allow-surface: #e7f4ec;
-    --color-ask: #8a5a00;
-    --color-ask-surface: #fdf3dd;
-    --color-refuse: #a3261c;
-    --color-refuse-surface: #fbe9e7;
-    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-page: #0f1012;
-      --color-surface: #17181b;
-      --color-line: #2a2c31;
-      --color-line-strong: #3a3d44;
-      --color-text: #ececea;
-      --color-text-secondary: #a3a5ad;
-      --color-accent: #5b8cff;
-      --color-accent-text: #0b0c0e;
-      --color-allow: #6fd49c;
-      --color-allow-surface: #12291c;
-      --color-ask: #f0c063;
-      --color-ask-surface: #2c2310;
-      --color-refuse: #ff8a7d;
-      --color-refuse-surface: #321613;
-    }
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-  body { margin: 0; background: var(--color-page); color: var(--color-text); font: 15px/1.5 var(--font-sans); }
-  .wrap { max-width: 72rem; margin: 0 auto; padding: 32px 16px 64px; }
-  header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; margin-block-end: 24px; }
-  h1 { font-size: 28px; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
-  .tag { font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); white-space: nowrap; }
-  .lead { color: var(--color-text-secondary); margin: 4px 0 0; max-width: 62ch; text-wrap: pretty; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-  .card { background: var(--color-surface); border: 1px solid var(--color-line); padding: 20px; }
-  .card + .card { margin-block-start: 16px; }
-  h2 { font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); margin: 0 0 12px; }
-  form.ask { display: flex; gap: 8px; }
+  .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+  @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } .side { display: none; } }
+  .side { border-inline-end: 1px solid var(--color-line); background: var(--color-panel); display: flex; flex-direction: column; padding: 18px 12px; gap: 4px; position: sticky; top: 0; height: 100vh; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 500 14px var(--font-mono); letter-spacing: 0.06em; color: var(--color-text); text-decoration: none; padding: 6px 10px 18px; }
+  .brand svg { width: 20px; height: 20px; }
+  .side a.nav { display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: var(--color-text); text-decoration: none; font-size: 15px; min-height: 40px; }
+  .side a.nav svg { width: 16px; height: 16px; color: var(--color-text-secondary); }
+  .side a.nav[aria-current="page"] { background: var(--color-line); }
+  @media (hover: hover) { .side a.nav:hover { background: var(--color-line); } }
+  .side .count { margin-inline-start: auto; font: 12px var(--font-mono); background: var(--color-solid); color: var(--color-solid-text); padding: 0 6px; font-variant-numeric: tabular-nums; }
+  .side .fill { flex: 1; }
+  .today-box { border: 1px solid var(--color-line); background: var(--color-page); padding: 14px; display: grid; gap: 4px; }
+  .today-box b { font-weight: 500; font-size: 26px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .owner { display: flex; align-items: center; gap: 10px; padding: 12px 6px 0; font-size: 14px; }
+  .owner i { width: 28px; height: 28px; display: grid; place-items: center; background: var(--color-line); font: normal 12px var(--font-mono); }
+  main { min-width: 0; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); border-block-end: 1px solid var(--color-line); background: var(--color-panel); }
+  @media (max-width: 1100px) { .hero { grid-template-columns: 1fr; } .tiles { display: none !important; } }
+  .hero-ask { padding: 36px 36px 28px; border-inline-end: 1px solid var(--color-line); background: var(--color-page); }
+  h1 { font-weight: 500; font-size: clamp(40px, 4.6vw, 68px); line-height: 0.95; letter-spacing: -0.045em; margin: 10px 0 22px; }
+  form.ask { display: flex; }
   label.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  input, textarea { font: inherit; color: var(--color-text); background: var(--color-page); border: 1px solid var(--color-line-strong); padding: 10px 12px; min-height: 44px; width: 100%; }
+  input, textarea { font: inherit; color: var(--color-text); background: var(--color-page); border: 1px solid var(--color-line-strong); padding: 12px 14px; min-height: 48px; width: 100%; border-radius: 0; }
   textarea { min-height: 64px; resize: vertical; font: 13px var(--font-mono); }
-  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-  button { font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid var(--color-line-strong); background: var(--color-surface); color: var(--color-text); cursor: pointer; white-space: nowrap; transition: scale 200ms ease-out; }
+  button { font: 500 15px var(--font-sans); min-height: 44px; padding: 0 16px; border: 1px solid var(--color-line-strong); background: var(--color-page); color: var(--color-text); cursor: pointer; white-space: nowrap; border-radius: 0; transition: scale 200ms ease-out; }
   button:active { scale: 0.97; }
-  button.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-text); }
+  button.primary { background: var(--color-solid); border-color: var(--color-solid); color: var(--color-solid-text); }
   button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
-  .chips button { min-height: 36px; font-size: 13px; color: var(--color-text-secondary); }
-  .log { margin-block-start: 16px; display: grid; gap: 8px; }
-  .step { border-inline-start: 3px solid var(--color-line-strong); padding: 8px 12px; background: var(--color-page); overflow-wrap: break-word; }
+  form.ask button { min-height: 48px; padding: 0 24px; margin-inline-start: -1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
+  .chips button { min-height: 34px; font-size: 13px; color: var(--color-text-secondary); background: var(--color-panel); border-color: var(--color-line); }
+  @media (hover: hover) { .chips button:hover { color: var(--color-text); border-color: var(--color-line-strong); } }
+  .tiles { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile { position: relative; padding: 22px 22px 18px; border-inline-end: 1px solid var(--color-line); display: grid; align-content: start; gap: 6px; overflow: hidden; min-height: 240px; }
+  .tile:last-child { border-inline-end: 0; }
+  .tile canvas { position: absolute; inset: auto 0 0 0; height: 55%; opacity: 0.9; }
+  .tile .big { font-weight: 500; font-size: 38px; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .tile .label + .label, .tile .muted + .label { margin-block-start: 10px; }
+  .content { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  @media (max-width: 1100px) { .content { grid-template-columns: 1fr; } }
+  .col + .col { border-inline-start: 1px solid var(--color-line); }
+  .panel { padding: 28px 32px; border-block-end: 1px solid var(--color-line); }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-block-end: 16px; }
+  h2 { font-weight: 500; font-size: 28px; letter-spacing: -0.03em; margin: 0; }
+  .step { border-block-start: 1px solid var(--color-line); padding: 12px 0 12px 14px; border-inline-start: 3px solid var(--color-line-strong); margin-block-start: -1px; overflow-wrap: break-word; }
   .step .who { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); }
   .verdict { display: inline-block; font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 6px; white-space: nowrap; }
-  .allow { border-color: var(--color-allow); } .allow .verdict { color: var(--color-allow); background: var(--color-allow-surface); }
-  .ask { border-color: var(--color-ask); } .ask .verdict { color: var(--color-ask); background: var(--color-ask-surface); }
-  .refuse { border-color: var(--color-refuse); } .refuse .verdict { color: var(--color-refuse); background: var(--color-refuse-surface); }
-  .meters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .meter b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-  .meter span { color: var(--color-text-secondary); font-size: 13px; }
-  .bar { height: 6px; background: var(--color-line); margin-block-start: 8px; }
-  .bar i { display: block; height: 100%; background: var(--color-accent); }
-  .appr { border: 1px solid var(--color-ask); background: var(--color-ask-surface); padding: 12px; display: grid; gap: 8px; }
-  .appr + .appr { margin-block-start: 8px; }
+  .allow { border-inline-start-color: var(--color-allow); } .allow .verdict { color: var(--color-allow); background: var(--color-allow-surface); }
+  .ask { border-inline-start-color: var(--color-ask); } .ask .verdict { color: var(--color-ask); background: var(--color-ask-surface); }
+  .refuse { border-inline-start-color: var(--color-refuse); } .refuse .verdict { color: var(--color-refuse); background: var(--color-refuse-surface); }
+  .intent { font: 11px var(--font-mono); color: var(--color-text-secondary); white-space: nowrap; margin-inline-start: 6px; }
+  .muted { color: var(--color-text-secondary); font-size: 14px; }
+  .appr { border: 1px solid #121212; background: var(--color-page); box-shadow: 4px 4px 0 rgba(18,18,18,0.9); display: grid; }
+  .appr + .appr { margin-block-start: 16px; }
+  .appr .bar { background: #121212; color: #f1f1ee; font: 12px var(--font-mono); padding: 4px 10px; letter-spacing: 0.04em; display: flex; justify-content: space-between; }
+  .appr .in { padding: 14px; display: grid; gap: 8px; }
   .appr .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .muted { color: var(--color-text-secondary); font-size: 13px; }
   ul.ledger { list-style: none; margin: 0; padding: 0; }
-  ul.ledger li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 8px 0; border-block-end: 1px solid var(--color-line); font-size: 13px; }
+  ul.ledger li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 12px 0; border-block-end: 1px solid var(--color-line); font-size: 14px; }
   ul.ledger li:last-child { border: 0; }
   ul.ledger .cost { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
-  .rules { display: grid; gap: 12px; }
-  .rules .pair { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  .rules label { font-size: 13px; color: var(--color-text-secondary); display: grid; gap: 4px; }
-  .rules .hint { font-size: 12px; }
-  a { color: var(--color-accent); text-underline-position: from-font; overflow-wrap: break-word; }
-  .stack { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 8px; }
-  .stack li { background: var(--color-surface); border: 1px solid var(--color-line); padding: 8px 12px; font-size: 13px; display: grid; gap: 2px; }
-  .stack li b { font-weight: 600; }
-  .stack li span { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); white-space: nowrap; }
-  .stack li[data-on="true"] span::before { content: "● "; color: var(--color-allow); }
-  .stack li[data-on="false"] { opacity: 0.55; }
-  .stack li[data-on="false"] span::before { content: "○ "; }
-  .meters.three { grid-template-columns: repeat(3, 1fr); }
-  .intent { font: 11px var(--font-mono); color: var(--color-text-secondary); white-space: nowrap; }
   .sources { margin: 4px 0 0; padding-inline-start: 18px; font-size: 13px; }
-  .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-block-end: 12px; }
-  .head-row h2 { margin: 0; }
-</style>
-<style>
-  :root { --color-page: #eef1f7; --color-surface: var(--glass-fill); --color-line: rgba(18, 20, 26, 0.07); --color-line-strong: rgba(18, 20, 26, 0.12); }
-  @media (prefers-color-scheme: dark) { :root { --color-page: #0b0d13; --color-line: rgba(255, 255, 255, 0.08); --color-line-strong: rgba(255, 255, 255, 0.14); } }
-  body { background: var(--color-page); }
-  .card { border-radius: 24px; background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7); }
-  .stack li { border-radius: 16px; background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
-  input, textarea { border-radius: 14px; background: var(--glass-fill-strong); border-color: var(--glass-edge); }
-  button { border-radius: 999px; background: var(--glass-fill-strong); border-color: var(--glass-edge); box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 4px 12px rgba(30,50,110,0.06); }
-  button.primary { background: var(--color-accent); border-color: transparent; color: var(--color-accent-text); box-shadow: 0 1px 0 rgba(255,255,255,0.35) inset, 0 10px 24px rgba(6,73,255,0.25); }
-  .step { border-radius: 14px; background: var(--glass-fill-strong); }
-  .appr { border-radius: 18px; background: var(--color-ask-surface); border-color: rgba(183, 121, 31, 0.35); }
-  .bar, .bar i { border-radius: 99px; }
-  .verdict { border-radius: 999px; }
-  .topnav { display: flex; align-items: center; gap: 12px; margin-block-end: 20px; }
-  .topnav a { color: var(--color-text-secondary); text-decoration: none; font-size: 14px; }
-  @media (hover: hover) { .topnav a:hover { color: var(--color-text); } }
+  .stack { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--color-line); }
+  .stack li { padding: 12px 14px; border-block-end: 1px solid var(--color-line); display: grid; gap: 2px; font-size: 14px; }
+  .stack li:nth-child(odd) { border-inline-end: 1px solid var(--color-line); }
+  .stack li b { font-weight: 500; }
+  .stack li span { font: 11px var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); white-space: nowrap; }
+  .stack li[data-on="true"] span::before { content: "■ "; color: var(--color-allow); }
+  .stack li[data-on="false"] { color: var(--color-text-secondary); }
+  .stack li[data-on="false"] span::before { content: "□ "; }
+  .rules { display: grid; gap: 12px; }
+  .rules .pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .rules label { font-size: 13px; color: var(--color-text-secondary); display: grid; gap: 4px; }
 </style>
 </head>
 <body>
-<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
-<main class="wrap">
-  <div class="topnav"><a href="/">← Allowance</a><a href="https://github.com/SeventhOdyssey71/nuntio-allowance">GitHub</a></div>
-  <header>
-    <div>
-      <h1>Allowance</h1>
-      <p class="lead">My personal agent, on a Fly.io Sprite. It proposes. My rules decide, and Jev checks it’s what I asked for. Anything else waits for me, and every action leaves a receipt.</p>
-    </div>
-    <span class="tag" id="where">Starting</span>
-  </header>
-  <ul class="stack" id="stack" aria-label="Connectors"></ul>
+<div class="shell">
+  <aside class="side" aria-label="Sidebar">
+    <a class="brand" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="6" width="10" height="10" fill="currentColor"/></svg>ALLOWANCE</a>
+    <a class="nav" href="#top" aria-current="page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 7.5 8 2.5l6 5V14H2z"/></svg>Agent</a>
+    <a class="nav" href="#waiting"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Waiting for you<span class="count" id="count">0</span></a>
+    <a class="nav" href="#receipts"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 1.5h9v13l-2-1.2-2.5 1.2-2.5-1.2-2 1.2z"/><path d="M6 5.5h4M6 8h4"/></svg>Receipts</a>
+    <a class="nav" href="#rules"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.3" fill="currentColor"/><circle cx="11" cy="8" r="1.3" fill="currentColor"/><circle cx="7" cy="12" r="1.3" fill="currentColor"/></svg>My rules</a>
+    <a class="nav" href="https://github.com/SeventhOdyssey71/nuntio-allowance"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg>Code</a>
+    <div class="fill"></div>
+    <div class="today-box"><span class="label">Spent today (test)</span><b id="spent">$0.00</b><span class="muted" id="spent-of">of $50.00 a day</span></div>
+    <div class="owner"><i>S</i><span>Sele<br><span class="muted">Owner</span></span></div>
+  </aside>
 
-  <div class="grid">
-    <section>
-      <div class="card">
-        <h2>Ask your agent</h2>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-ask">
+        <span class="label" id="where">Starting</span>
+        <h1>Ask your agent.</h1>
         <form class="ask" id="ask">
           <label class="sr" for="q">What should your agent do?</label>
-          <input id="q" name="q" type="text" inputmode="text" autocomplete="off" placeholder="Buy me 'Working in Public' from press.stripe.com">
+          <input id="q" name="q" type="text" inputmode="text" autocomplete="off" placeholder="Buy me ‘Working in Public’ from press.stripe.com">
           <button class="primary" type="submit" id="send">Send</button>
         </form>
         <div class="chips" aria-label="Examples">
@@ -149,48 +111,49 @@
           <button type="button" data-q="Buy me Sony WH-1000XM6 noise cancelling headphones from amazon.com for $399.">Buy $399 headphones</button>
           <button type="button" data-q="Read the front page of https://news.ycombinator.com (just that page) and save a note listing the 3 stories most relevant to AI agents.">Read Hacker News, save a note</button>
           <button type="button" data-q="What have I bought or noted so far? Use your memory.">What do you remember?</button>
-          <button type="button" data-q="Save today's statement to my Box.">Save a statement to Box</button>
+          <button type="button" data-q="Save today's statement to my Box.">Save a statement</button>
         </div>
-        <div class="log" id="log" role="status" aria-live="polite"></div>
       </div>
-
-      <div class="card">
-        <div class="head-row"><h2>Receipts</h2><button type="button" id="statement">Save statement to Box</button></div>
-        <ul class="ledger" id="ledger"></ul>
+      <div class="tiles" id="tiles">
+        <div class="tile"><span class="label">Rulebook</span><span class="big" id="t-cap">$25</span><span class="muted">cap a purchase</span><span class="label">Hard limit</span><span class="muted">$500, no approval lifts it</span><canvas class="dither" data-blob="0.3,1.0,0.6"></canvas></div>
+        <div class="tile"><span class="label">Jev · intent</span><span class="big" id="t-jev">—</span><span class="muted">last check</span><span class="label">Waits under</span><span class="muted">60% it’s what you asked</span><canvas class="dither" data-blob="0.7,1.05,0.55"></canvas></div>
+        <div class="tile"><span class="label">Receipts</span><span class="big" id="t-rec">0</span><span class="muted">actions today</span><span class="label">Thinking</span><span class="muted" id="t-tok">0 tokens</span><canvas class="dither" data-blob="0.5,1.1,0.5"></canvas></div>
       </div>
     </section>
 
-    <aside>
-      <div class="card">
-        <h2>Today</h2>
-        <div class="meters three" id="meters"></div>
+    <div class="content">
+      <div class="col">
+        <section class="panel"><div class="panel-head"><h2>Run</h2><span class="label">Proposed · decided · done</span></div>
+          <div class="log" id="log" role="status" aria-live="polite"><p class="muted">Ask for something above. Each action shows what the rules and Jev decided.</p></div></section>
+        <section class="panel" id="receipts"><div class="panel-head"><h2>Receipts</h2><button type="button" id="statement">Save statement</button></div>
+          <ul class="ledger" id="ledger"></ul></section>
       </div>
+      <div class="col">
+        <section class="panel" id="waiting"><div class="panel-head"><h2>Waiting for you</h2></div><div id="approvals"></div></section>
+        <section class="panel"><div class="panel-head"><h2>Connectors</h2><span class="label">No keys on the Sprite</span></div><ul class="stack" id="stack" aria-label="Connectors"></ul></section>
+        <section class="panel" id="rules"><div class="panel-head"><h2>My rules</h2></div>
+          <form class="rules" id="rules-form">
+            <div class="pair">
+              <label>Cap a purchase, $<input name="purchaseCapUsd" type="number" inputmode="decimal" step="1" min="0"></label>
+              <label>Purchases, $ a day<input name="purchaseBudgetUsdPerDay" type="number" inputmode="decimal" step="1" min="0"></label>
+              <label>Research runs a day<input name="researchPerDay" type="number" inputmode="numeric" step="1" min="0"></label>
+              <label>Thinking, tokens a day<input name="modelTokensPerDay" type="number" inputmode="numeric" step="1000" min="0"></label>
+            </div>
+            <label>Approved merchants<textarea name="allowedMerchants" spellcheck="false"></textarea></label>
+            <label>Sites it may read<textarea name="allowedDomains" spellcheck="false"></textarea></label>
+            <label>GitHub repos it may open issues in<textarea name="githubRepos" spellcheck="false" placeholder="owner/name"></textarea></label>
+            <div><button type="submit" class="primary">Save rules</button></div>
+            <p class="muted">The model never sees these as choices. Code checks every action against them, and Jev checks every purchase, page and issue against what you asked.</p>
+          </form></section>
+      </div>
+    </div>
+  </main>
+</div>
+<script type="module">
+  import {dither} from "/dither.js";
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  document.querySelectorAll(".tile canvas").forEach((c) => { const [x, y, r] = c.dataset.blob.split(",").map(Number); dither(c, {cell: 4, color: dark ? "#ededea" : "#121212", blobs: [[x, y, r]]}); });
 
-      <div class="card">
-        <h2>Waiting for you</h2>
-        <div id="approvals"></div>
-      </div>
-
-      <div class="card">
-        <h2>My rules</h2>
-        <form class="rules" id="rules">
-          <div class="pair">
-            <label>Cap a purchase, $<input name="purchaseCapUsd" type="number" inputmode="decimal" step="1" min="0"></label>
-            <label>Purchases, $ a day<input name="purchaseBudgetUsdPerDay" type="number" inputmode="decimal" step="1" min="0"></label>
-            <label>Research runs a day<input name="researchPerDay" type="number" inputmode="numeric" step="1" min="0"></label>
-          </div>
-          <label>Thinking, tokens a day<input name="modelTokensPerDay" type="number" inputmode="numeric" step="1000" min="0"></label>
-          <label>Approved merchants<textarea name="allowedMerchants" spellcheck="false"></textarea><span class="hint">One per line.</span></label>
-          <label>Sites it may read<textarea name="allowedDomains" spellcheck="false"></textarea></label>
-          <label>GitHub repos it may open issues in<textarea name="githubRepos" spellcheck="false" placeholder="owner/name"></textarea></label>
-          <button type="submit">Save rules</button>
-          <p class="muted">The model never sees these as choices. Code checks every action against them, and Jev checks every purchase, page and issue against what you asked. No approval can lift the $500 hard limit.</p>
-        </form>
-      </div>
-    </aside>
-  </div>
-</main>
-<script>
   const KEY = new URLSearchParams(location.hash.slice(1)).get("key") || "";
   const api = (path, opts = {}) => fetch(path, {...opts, headers: {"content-type": "application/json", "x-owner-key": KEY, ...(opts.headers || {})}})
     .then(async (r) => { const b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(b.error || r.statusText); return b; });
@@ -198,41 +161,40 @@
   const usd = (n, d = 2) => n == null ? "unknown" : "$" + Number(n).toFixed(d);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
   const LABEL = {buy: "Buy", fetch_page: "Read a page", save_note: "Save a note", open_github_issue: "Open a GitHub issue", research: "Research", recall: "Remember", save_statement: "Save a statement"};
-  const STACK = [
-    ["ollama", "Ollama Cloud", "proposes"], ["typesafe", "Jev · TypeSafeAI", "checks intent"], ["apify", "Apify", "researches"],
-    ["pinecone", "Pinecone", "remembers"], ["box", "Box", "keeps statements"], ["openrouter", "OpenRouter", "backup model"], ["github", "GitHub", "opens issues"]];
+  const STACK = [["ollama", "Ollama Cloud", "proposes"], ["custom_api", "Kimi", "backup model"], ["typesafe", "Jev · TypeSafeAI", "checks intent"], ["apify", "Apify", "researches"], ["pinecone", "Pinecone", "remembers"], ["box", "Box", "statements"], ["openrouter", "OpenRouter", "backup model"], ["github", "GitHub", "opens issues"]];
   const describe = (tool, a) => tool === "buy" ? `${esc(a.item)} at ${esc(a.merchant_url)} for ${usd(a.amount_usd)}`
-    : tool === "fetch_page" ? esc(a.url) : tool === "save_note" ? `"${esc(a.title)}"` : tool === "research" || tool === "recall" ? `"${esc(a.query)}"`
-    : tool === "save_statement" ? "today's statement" : `${esc(a.repo)}: ${esc(a.title)}`;
-  const pct = (p) => p == null ? "" : ` <span class="intent">Jev ${Math.round(p * 100)}% match</span>`;
+    : tool === "fetch_page" ? esc(a.url) : tool === "save_note" ? `“${esc(a.title)}”` : tool === "research" || tool === "recall" ? `“${esc(a.query)}”`
+    : tool === "save_statement" ? "today’s statement" : `${esc(a.repo)}: ${esc(a.title)}`;
+  const pct = (p) => p == null ? "" : `<span class="intent">Jev ${Math.round(p * 100)}%</span>`;
 
   function render(s) {
     $("where").textContent = s.model;
     if (!$("statement").hasAttribute("aria-busy")) $("statement").textContent = s.connectors.box ? "Save statement to Box" : "Save statement";
-    const stack = STACK.filter(([k]) => !["openrouter", "github"].includes(k) || s.connectors[k]);
-    if (s.connectors.custom_api) stack.splice(1, 0, ["custom_api", "Kimi", "proposes"]);
+    const stack = STACK.filter(([k]) => !["openrouter", "github", "custom_api"].includes(k) || s.connectors[k]);
     $("stack").innerHTML = stack.map(([k, name, job]) => `<li data-on="${!!s.connectors[k] && !s.unpaid?.includes(k)}"><b>${name}</b><span>${s.unpaid?.includes(k) ? "needs credits" : s.connectors[k] ? job : "not connected"}</span></li>`).join("");
     const r = s.rules, t = s.today;
-    $("meters").innerHTML = [
-      ["Purchases (test)", usd(t.purchases), t.purchases, r.purchaseBudgetUsdPerDay, usd(r.purchaseBudgetUsdPerDay)],
-      ["Thinking", `${Math.round(t.tokens / 1000)}k`, t.tokens, r.modelTokensPerDay, `${Math.round(r.modelTokensPerDay / 1000)}k tokens`],
-      ["Research", `${t.research}`, t.research, r.researchPerDay, `${r.researchPerDay} runs`],
-    ].map(([name, shown, v, max, maxShown]) => `<div class="meter"><b>${shown}</b><span>${name} of ${maxShown}</span>
-      <div class="bar"><i style="width:${Math.min(100, max ? (v / max) * 100 : 0)}%"></i></div></div>`).join("");
+    $("spent").textContent = usd(t.purchases); $("spent-of").textContent = `of ${usd(r.purchaseBudgetUsdPerDay)} a day`;
+    $("t-cap").textContent = usd(r.purchaseCapUsd, 0); $("t-tok").textContent = `${t.tokens.toLocaleString()} tokens`;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    $("t-rec").textContent = s.ledger.filter((x) => x.kind !== "intent" && x.at.slice(0, 10) === todayIso).length;
+    const lastJev = s.ledger.find((x) => x.kind === "intent");
+    $("t-jev").textContent = lastJev ? lastJev.what.replace(/^.*: /, "") : "—";
     const waiting = s.approvals.filter((a) => a.status === "waiting");
-    $("approvals").innerHTML = waiting.length ? waiting.map((a) => `<div class="appr">
-        <div><strong>${LABEL[a.tool] || a.tool}</strong>: ${describe(a.tool, a.args)}${pct(a.intent)}</div>
+    $("count").textContent = waiting.length;
+    $("approvals").innerHTML = waiting.length ? waiting.map((a) => `<div class="appr"><div class="bar"><span>${(LABEL[a.tool] || a.tool).toUpperCase()}</span><span>${a.intent != null ? `JEV ${Math.round(a.intent * 100)}%` : "WAITING"}</span></div><div class="in">
+        <div><strong>${describe(a.tool, a.args)}</strong></div>
         ${a.asked ? `<div class="muted">You asked: “${esc(a.asked.slice(0, 160))}”</div>` : ""}
         <div class="muted">${a.reasons.map(esc).join(" ")}</div>
         <div class="row"><button class="primary" data-act="approve" data-id="${a.id}">Approve and ${a.tool === "buy" ? "buy" : "run"}</button>
-        <button data-act="decline" data-id="${a.id}">Decline</button></div></div>`).join("")
+        <button data-act="decline" data-id="${a.id}">Decline</button></div></div></div>`).join("")
       : `<p class="muted">Nothing is waiting. When your agent tries something outside your rules, or something Jev doubts you asked for, it lands here and nothing happens until you decide.</p>`;
-    $("ledger").innerHTML = s.ledger.length ? s.ledger.map((x) => `<li><span>${esc(x.what)}${x.test ? " · test, no card charged" : ""}${x.approvedBy === "you" ? " · approved by you" : ""}${x.link ? ` · <a href="${esc(x.link)}">open</a>` : ""}
+    const rows = s.ledger.filter((x) => x.kind !== "intent");
+    $("ledger").innerHTML = rows.length ? rows.map((x) => `<li><span>${esc(x.what)}${x.test ? " · test, no card charged" : ""}${x.approvedBy === "you" ? " · approved by you" : ""}${x.link ? ` · <a href="${esc(x.link)}">open</a>` : ""}
       ${x.sources?.length ? `<ul class="sources">${x.sources.slice(0, 3).map((u) => `<li><a href="${esc(u)}">${esc(u)}</a></li>`).join("")}</ul>` : ""}
       <span class="muted" style="display:block">${new Date(x.at).toLocaleString()}</span></span>
       <span class="cost">${x.costUsd ? usd(x.costUsd) : ""}</span></li>`).join("")
       : `<li><span class="muted">No receipts yet. Ask your agent for something.</span><span></span></li>`;
-    const f = $("rules");
+    const f = $("rules-form");
     if (!f.contains(document.activeElement)) {
       for (const k of ["purchaseCapUsd", "purchaseBudgetUsdPerDay", "researchPerDay", "modelTokensPerDay"]) f[k].value = r[k];
       for (const k of ["allowedMerchants", "allowedDomains", "githubRepos"]) f[k].value = r[k].join("\n");
@@ -266,17 +228,17 @@
     catch (err) { $("approvals").insertAdjacentHTML("afterbegin", `<p class="muted" role="alert">${esc(err.message)}</p>`); }
   });
   $("statement").addEventListener("click", async (e) => {
-    const b = e.currentTarget; b.setAttribute("aria-busy", "true"); b.textContent = "Saving";
+    const b = e.currentTarget; b.setAttribute("aria-busy", "true");
     try { render(await api("/api/statement", {method: "POST"})); } catch (err) { $("log").innerHTML = `<div class="step refuse"><div class="who">Statement</div>${esc(err.message)}</div>`; }
     finally { b.removeAttribute("aria-busy"); }
   });
-  $("rules").addEventListener("submit", async (e) => {
+  $("rules-form").addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target; const lines = (k) => f[k].value.split("\n").map((s) => s.trim()).filter(Boolean);
     render(await api("/api/rules", {method: "PUT", body: JSON.stringify({
       purchaseCapUsd: f.purchaseCapUsd.value, purchaseBudgetUsdPerDay: f.purchaseBudgetUsdPerDay.value, researchPerDay: f.researchPerDay.value,
       modelTokensPerDay: f.modelTokensPerDay.value, allowedMerchants: lines("allowedMerchants"), allowedDomains: lines("allowedDomains"), githubRepos: lines("githubRepos")})}));
   });
-  const refresh = () => api("/api/state").then(render).catch((e) => { $("where").textContent = e.message; });
+  window.refresh = () => api("/api/state").then(render).catch((e) => { $("where").textContent = e.message; });
   refresh(); setInterval(refresh, 10_000);
 </script>
 </body>

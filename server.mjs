@@ -448,7 +448,8 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", "http://local");
-    const PAGES = {"/": ["landing.html", "text/html; charset=utf-8"], "/app": ["index.html", "text/html; charset=utf-8"], "/glass.css": ["glass.css", "text/css; charset=utf-8"]};
+    const PAGES = {"/": ["landing.html", "text/html; charset=utf-8"], "/app": ["index.html", "text/html; charset=utf-8"], "/style.css": ["style.css", "text/css; charset=utf-8"], "/dither.js": ["dither.js", "text/javascript; charset=utf-8"],
+      "/fonts/NeueMontreal-Regular.woff2": ["fonts/NeueMontreal-Regular.woff2", "font/woff2"], "/fonts/NeueMontreal-Medium.woff2": ["fonts/NeueMontreal-Medium.woff2", "font/woff2"], "/fonts/NeueMontreal-Bold.woff2": ["fonts/NeueMontreal-Bold.woff2", "font/woff2"]};
     if (PAGES[url.pathname]) {
       const [name, type] = PAGES[url.pathname];
       res.writeHead(200, {"content-type": type});
