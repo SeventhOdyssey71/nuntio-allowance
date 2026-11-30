@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Allowance</title>
+<title>Allowance · your agent</title>
+<link rel="stylesheet" href="/glass.css">
 <style>
   :root {
     --color-page: #f7f7f5;
@@ -103,9 +104,28 @@
   .head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-block-end: 12px; }
   .head-row h2 { margin: 0; }
 </style>
+<style>
+  :root { --color-page: #eef1f7; --color-surface: var(--glass-fill); --color-line: rgba(18, 20, 26, 0.07); --color-line-strong: rgba(18, 20, 26, 0.12); }
+  @media (prefers-color-scheme: dark) { :root { --color-page: #0b0d13; --color-line: rgba(255, 255, 255, 0.08); --color-line-strong: rgba(255, 255, 255, 0.14); } }
+  body { background: var(--color-page); }
+  .card { border-radius: 24px; background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7); }
+  .stack li { border-radius: 16px; background: var(--glass-fill); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+  input, textarea { border-radius: 14px; background: var(--glass-fill-strong); border-color: var(--glass-edge); }
+  button { border-radius: 999px; background: var(--glass-fill-strong); border-color: var(--glass-edge); box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 4px 12px rgba(30,50,110,0.06); }
+  button.primary { background: var(--color-accent); border-color: transparent; color: var(--color-accent-text); box-shadow: 0 1px 0 rgba(255,255,255,0.35) inset, 0 10px 24px rgba(6,73,255,0.25); }
+  .step { border-radius: 14px; background: var(--glass-fill-strong); }
+  .appr { border-radius: 18px; background: var(--color-ask-surface); border-color: rgba(183, 121, 31, 0.35); }
+  .bar, .bar i { border-radius: 99px; }
+  .verdict { border-radius: 999px; }
+  .topnav { display: flex; align-items: center; gap: 12px; margin-block-end: 20px; }
+  .topnav a { color: var(--color-text-secondary); text-decoration: none; font-size: 14px; }
+  @media (hover: hover) { .topnav a:hover { color: var(--color-text); } }
+</style>
 </head>
 <body>
+<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>
 <main class="wrap">
+  <div class="topnav"><a href="/">← Allowance</a><a href="https://github.com/SeventhOdyssey71/nuntio-allowance">GitHub</a></div>
   <header>
     <div>
       <h1>Allowance</h1>
@@ -189,7 +209,7 @@
   function render(s) {
     $("where").textContent = s.model;
     if (!$("statement").hasAttribute("aria-busy")) $("statement").textContent = s.connectors.box ? "Save statement to Box" : "Save statement";
-    const stack = STACK.filter(([k]) => k !== "openrouter" || s.connectors.openrouter);
+    const stack = STACK.filter(([k]) => !["openrouter", "github"].includes(k) || s.connectors[k]);
     if (s.connectors.custom_api) stack.splice(1, 0, ["custom_api", "Kimi", "proposes"]);
     $("stack").innerHTML = stack.map(([k, name, job]) => `<li data-on="${!!s.connectors[k] && !s.unpaid?.includes(k)}"><b>${name}</b><span>${s.unpaid?.includes(k) ? "needs credits" : s.connectors[k] ? job : "not connected"}</span></li>`).join("");
     const r = s.rules, t = s.today;

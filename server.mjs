@@ -447,9 +447,11 @@ const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 if (isMain) createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", "http://local");
-    if (url.pathname === "/" || url.pathname === "/index.html") {
-      res.writeHead(200, {"content-type": "text/html; charset=utf-8"});
-      return res.end(await readFile(new URL("./public/index.html", import.meta.url)));
+    const PAGES = {"/": ["landing.html", "text/html; charset=utf-8"], "/app": ["index.html", "text/html; charset=utf-8"], "/glass.css": ["glass.css", "text/css; charset=utf-8"]};
+    if (PAGES[url.pathname]) {
+      const [name, type] = PAGES[url.pathname];
+      res.writeHead(200, {"content-type": type});
+      return res.end(await readFile(new URL(`./public/${name}`, import.meta.url)));
     }
     if (url.pathname === "/health") return json(res, 200, {ok: true});
     if (!url.pathname.startsWith("/api/")) return json(res, 404, {error: "Not found"});
