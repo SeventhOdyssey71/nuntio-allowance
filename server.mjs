@@ -12,7 +12,7 @@
 
 import {createServer} from "node:http";
 import {readFile, writeFile, appendFile, mkdir} from "node:fs/promises";
-import {existsSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
 import {randomUUID, createHash} from "node:crypto";
 import {gzipSync, brotliCompressSync, constants as zlib} from "node:zlib";
 import {pathToFileURL} from "node:url";
@@ -20,7 +20,9 @@ import {pathToFileURL} from "node:url";
 const PORT = Number(process.env.PORT ?? 8080);
 const DATA = process.env.DATA_DIR ?? new URL("./data/", import.meta.url).pathname;
 const MOCK = process.env.MOCK_MODEL === "true"; // local testing off a Sprite
-const OWNER_KEY = process.env.OWNER_KEY ?? ""; // set before making the Sprite URL public
+// The owner's key: from OWNER_KEY, or a key file kept outside data/ on the Sprite. Reads are public;
+// asking, approving, declining and changing rules need it once the key exists.
+const OWNER_KEY = process.env.OWNER_KEY ?? (() => { try { return readFileSync(process.env.OWNER_KEY_FILE ?? `${process.env.HOME}/.allowance-owner-key`, "utf8").trim(); } catch { return ""; } })();
 const GATEWAY = "https://api.sprites.dev/v1/gateway";
 const MODELS = {ollama: process.env.OLLAMA_MODEL ?? "gpt-oss:120b", openrouter: process.env.OPENROUTER_MODEL ?? "anthropic/claude-haiku-4.5", custom_api: process.env.CUSTOM_MODEL ?? "kimi-k2.6"};
 const PINECONE_INDEX = process.env.PINECONE_INDEX ?? "allowance-memory";
@@ -487,9 +489,10 @@ if (isMain) createServer(async (req, res) => {
     if (asset) return serveStatic(req, res, ...asset);
     if (url.pathname === "/health") return json(res, 200, {ok: true});
     if (!url.pathname.startsWith("/api/")) return json(res, 404, {error: "Not found"});
-    if (OWNER_KEY && req.headers["x-owner-key"] !== OWNER_KEY) return json(res, 401, {error: "This agent answers only its owner."});
+    const isRead = req.method === "GET" && url.pathname === "/api/state";
+    if (OWNER_KEY && !isRead && req.headers["x-owner-key"] !== OWNER_KEY) return json(res, 401, {error: "This agent takes requests only from its owner. Everything it does is public to read."});
 
-    if (req.method === "GET" && url.pathname === "/api/state") return json(res, 200, await state());
+    if (req.method === "GET" && url.pathname === "/api/state") { res.setHeader("access-control-allow-origin", "*"); return json(res, 200, {...(await state()), ownerOnly: Boolean(OWNER_KEY)}); }
     if (req.method === "POST" && url.pathname === "/api/ask") {
       const {text} = await bodyOf(req);
       if (!text?.trim()) return json(res, 400, {error: "Ask me something first."});
