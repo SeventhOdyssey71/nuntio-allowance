@@ -105,31 +105,39 @@ const postJson = (provider, path, data, headers = {}) =>
 
 // ---------- the model (Ollama Cloud first, OpenRouter if that is what you connected) ----------
 
+const unpaid = new Map(); // provider -> when it refused for billing; tried again after 10 minutes
+let lastModel = null;
 async function callModel(messages) {
   if (MOCK) return mockModel(messages);
   const c = await connectors();
   // Ollama Cloud first; OpenRouter; or any OpenAI-compatible API added as a Custom API connector
   // whose base URL ends in /v1 (for example Kimi at https://api.moonshot.ai/v1).
-  const provider = c.ollama ? "ollama" : c.openrouter ? "openrouter" : c.custom_api ? "custom_api" : null;
-  if (!provider) throw new Error("No model connector is shared with this Sprite. Add Ollama Cloud (or OpenRouter) in Connectors.");
-  const path = {ollama: "/v1/chat/completions", openrouter: "/api/v1/chat/completions", custom_api: "/chat/completions"}[provider];
-  let body;
-  for (let attempt = 0; ; attempt++) {
-    try {
-      body = await postJson(provider, path, {
-        model: MODELS[provider], messages, tools: toolsFor(c), tool_choice: "auto", max_tokens: 1200,
-        ...(provider === "openrouter" ? {usage: {include: true}} : {}),
-      });
-      break;
-    } catch (e) {
-      // A rate limit is a wait, not a failure: small model plans allow a few requests a minute.
-      if (!/answered 429/.test(e.message) || attempt >= 5) throw e;
-      await new Promise((ok) => setTimeout(ok, 12_000 + attempt * 6_000));
+  const order = ["ollama", "openrouter", "custom_api"].filter((k) => c[k] && !(Date.now() - (unpaid.get(k) ?? 0) < 600_000));
+  if (!order.length) throw new Error("No model connector that can answer is shared with this Sprite. Add Ollama Cloud (with credits), OpenRouter, or a Custom API.");
+  const PATHS = {ollama: "/v1/chat/completions", openrouter: "/api/v1/chat/completions", custom_api: "/chat/completions"};
+  const WHERE = {ollama: "Ollama Cloud", openrouter: "OpenRouter", custom_api: "Kimi via a Custom API connector"};
+  let body, provider, lastError;
+  outer: for (provider of order) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        body = await postJson(provider, PATHS[provider], {
+          model: MODELS[provider], messages, tools: toolsFor(c), tool_choice: "auto", max_tokens: 1200,
+          ...(provider === "openrouter" ? {usage: {include: true}} : {}),
+        });
+        break outer;
+      } catch (e) {
+        lastError = e;
+        // Billing refusals move on to the next model; a rate limit is a wait, not a failure.
+        if (/answered (401|402|403)/.test(e.message)) { unpaid.set(provider, Date.now()); continue outer; }
+        if (!/answered 429/.test(e.message) || attempt >= 5) throw e;
+        await new Promise((ok) => setTimeout(ok, 12_000 + attempt * 6_000));
+      }
     }
   }
+  if (!body) throw lastError;
+  lastModel = `${MODELS[provider]} · ${WHERE[provider]}`;
   const cost = typeof body.usage?.cost === "number" ? body.usage.cost : null; // measured where the provider reports it
-  const where = {ollama: "Ollama Cloud", openrouter: "OpenRouter", custom_api: "a Custom API connector"}[provider];
-  await receipt({kind: "model", what: `Thought with ${MODELS[provider]} on ${where}`, costUsd: cost, tokens: body.usage?.total_tokens ?? 0});
+  await receipt({kind: "model", what: `Thought with ${MODELS[provider]} on ${WHERE[provider]}`, costUsd: cost, tokens: body.usage?.total_tokens ?? 0});
   return body.choices?.[0]?.message ?? {content: "(no answer)"};
 }
 
@@ -426,7 +434,8 @@ async function state() {
   const c = await connectors().catch(() => ({}));
   return {
     rules: await rules(), mock: MOCK,
-    model: c.ollama ? `${MODELS.ollama} · Ollama Cloud` : c.openrouter ? `${MODELS.openrouter} · OpenRouter` : c.custom_api ? `${MODELS.custom_api} · Custom API` : MOCK ? "mock model" : "no model connected",
+    model: lastModel ?? (MOCK ? "mock model" : c.ollama || c.openrouter || c.custom_api ? "model connected" : "no model connected"),
+    unpaid: [...unpaid.keys()],
     connectors: Object.fromEntries(["ollama", "openrouter", "typesafe", "apify", "pinecone", "box", "github"].map((k) => [k, Boolean(c[k]) || MOCK])),
     approvals: (await approvals()).slice(0, 30),
     ledger: (await readLedger()).filter((r) => r.kind !== "model").slice(-80).reverse(),

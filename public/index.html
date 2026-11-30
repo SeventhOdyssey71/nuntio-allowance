@@ -189,7 +189,9 @@
   function render(s) {
     $("where").textContent = s.model;
     if (!$("statement").hasAttribute("aria-busy")) $("statement").textContent = s.connectors.box ? "Save statement to Box" : "Save statement";
-    $("stack").innerHTML = STACK.map(([k, name, job]) => `<li data-on="${!!s.connectors[k]}"><b>${name}</b><span>${s.connectors[k] ? job : "not connected"}</span></li>`).join("");
+    const stack = STACK.filter(([k]) => k !== "openrouter" || s.connectors.openrouter);
+    if (s.connectors.custom_api) stack.splice(1, 0, ["custom_api", "Kimi", "proposes"]);
+    $("stack").innerHTML = stack.map(([k, name, job]) => `<li data-on="${!!s.connectors[k] && !s.unpaid?.includes(k)}"><b>${name}</b><span>${s.unpaid?.includes(k) ? "needs credits" : s.connectors[k] ? job : "not connected"}</span></li>`).join("");
     const r = s.rules, t = s.today;
     $("meters").innerHTML = [
       ["Purchases (test)", usd(t.purchases), t.purchases, r.purchaseBudgetUsdPerDay, usd(r.purchaseBudgetUsdPerDay)],
