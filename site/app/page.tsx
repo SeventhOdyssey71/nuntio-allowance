@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {Dither} from "./components/Dither";
+import {AnimatedArt} from "./components/AnimatedArt";
 import {Clock} from "./components/Clock";
 import {Logo} from "./components/Logo";
 import hero from "../public/art/hero.png";
@@ -67,7 +68,7 @@ export default function Landing() {
             <a className="hide-sm" href="#numbers">Proof</a>
             <a className="hide-sm" href="#faq">FAQ</a>
             <a className="hide-sm" href={REPO}>GitHub</a>
-            <Link className="btn" href="/app">Open the agent</Link>
+            <Link className="btn" href="/start">Open the agent</Link>
           </nav>
         </div>
       </header>
@@ -80,12 +81,12 @@ export default function Landing() {
               <h1>Your agent can spend. <em>Your rules decide.</em></h1>
               <p className="sub">Ask for things in plain words. A rulebook the model can’t see decides every action, and Jev checks it’s what you actually asked for. Anything else waits for you, and every action leaves a receipt.</p>
               <div className="ctas">
-                <Link className="btn blue" href="/app">Open the live agent</Link>
+                <Link className="btn blue" href="/start">Open the live agent</Link>
                 <a className="btn ghost" href={DEMO}>Watch the 45 s demo</a>
               </div>
               <div className="meta"><span>Runs on a Fly.io Sprite</span><span>0 keys on the Sprite</span><span>Hacksgiving 2026</span></div>
             </div>
-            <Image className="art hero-art" src={hero} alt="The Nuntio mark standing on a Sprite, with connectors orbiting and rule cards floating around it" loading="eager" sizes="(max-width: 900px) 58vw, 600px" />
+            <AnimatedArt video="/art/loops/hero-loop.mp4" className="hero-art"><Image className="art" src={hero} alt="The Nuntio mark standing on a Sprite, with connectors orbiting and rule cards floating around it" loading="eager" sizes="(max-width: 900px) 58vw, 600px" /></AnimatedArt>
           </div>
         </section>
 
@@ -110,7 +111,7 @@ export default function Landing() {
 
         <section className="sec mist" id="how">
           <div className="wrap split">
-            <Image className="art" src={gates} alt="A track with two gates: a black gate for the rulebook and a pink gate for Jev. A blue coin has passed both; a yellow coin is held at the second gate." sizes="(max-width: 900px) 92vw, 600px" />
+            <AnimatedArt video="/art/loops/gates-loop.mp4"><Image className="art" src={gates} alt="A track with two gates: a black gate for the rulebook and a pink gate for Jev. A blue coin has passed both; a yellow coin is held at the second gate." sizes="(max-width: 900px) 92vw, 600px" /></AnimatedArt>
             <div>
               <span className="eyebrow"><i />How it works</span>
               <h2>Two gates the model can’t talk past.</h2>
@@ -179,7 +180,7 @@ export default function Landing() {
 
         <section className="sec mist">
           <div className="wrap split rev">
-            <Image className="art" src={receipts} alt="A fanned stack of receipts with an approval card floating above it" sizes="(max-width: 900px) 92vw, 600px" />
+            <AnimatedArt video="/art/loops/receipts-loop.mp4"><Image className="art" src={receipts} alt="A fanned stack of receipts with an approval card floating above it" sizes="(max-width: 900px) 92vw, 600px" /></AnimatedArt>
             <div>
               <span className="eyebrow"><i />Approvals and receipts</span>
               <h2>Nothing happens behind your back.</h2>
@@ -247,7 +248,7 @@ export default function Landing() {
             <h2 id="cta-title">Give your agent an allowance.</h2>
             <p>Open the live agent, read every decision it made, or run your own on a Sprite in minutes.</p>
             <div className="ctas">
-              <Link className="btn" href="/app">Open the live agent</Link>
+              <Link className="btn" href="/start">Open the live agent</Link>
               <a className="btn ghost" href={REPO}>Run your own</a>
             </div>
           </div>

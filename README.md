@@ -7,7 +7,7 @@ Anything outside your rules waits for you, and every action leaves a receipt.
 Built for [Fly.io Hacksgiving 2026](https://fly.io/hacksgiving/).
 
 **[▶ Watch the 45-second demo](https://github.com/SeventhOdyssey71/nuntio-allowance/releases/download/v1.0/allowance-demo.mp4)**, recorded from the live agent on its Sprite.
-**[Open the live site](https://nuntio-allowance.fly.dev)**: the landing page and the agent's live dashboard (Next.js on Fly Machines; the agent itself runs on its Sprite). Everything the agent did is public to read; only its owner can ask, approve or change rules.
+**[Open the live site at nuntio.finance](https://nuntio.finance)**: the landing page, a sign-in page and the agent's live dashboard (Next.js 16; the agent itself runs on its Sprite). Everything the agent did is public to read. Sign in with your email to ask it for things (10 a day each); changing its rules stays with the owner.
 
 ![The Allowance dashboard on its Sprite, after a real run](docs/screenshots/dashboard.jpg)
 
@@ -161,8 +161,8 @@ Reads are public; asking, approving, declining and changing rules need the owner
 | `public/style.css` · `public/dither.js` | Design tokens and the ordered-dither pixel art |
 | `test.mjs` | 11 tests: the rulebook and the agent loop |
 | `setup-sprite.sh` | Create the Sprite, deploy, test there, start the service |
-| `site/` | The public site: Next.js 16 on Fly Machines, landing page and live dashboard, proxying the agent's routes to its Sprite |
-| `film/` | The demo film in code (Remotion + three.js) and the recorder that drives the live page |
+| `site/` | The public site at nuntio.finance: Next.js 16, the landing page with animated 3D art, email sign-in (Privy) at `/start`, the live dashboard at `/app`, and an `/api` proxy to the Sprite that checks the sign-in and logs daily use in Postgres |
+| `film/` | The demo film and the landing page's 3D art in code (Remotion + three.js), and the recorder that drives the live page |
 | `docs/proof/` | Every measurement on this page, as raw files |
 
 ## Where it comes from

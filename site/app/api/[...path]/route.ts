@@ -34,7 +34,7 @@ async function proxy(req: Request, ctx: {params: Promise<{path: string[]}>}) {
     if (ownerKey) headers["x-owner-key"] = ownerKey; // the owner, with their own key
     else {
       const user = await signedInUser(req);
-      if (!user) return json(401, {error: "Sign in with Google to use the agent. Everything it does is public to read."});
+      if (!user) return json(401, {error: "Sign in to use the agent. Everything it does is public to read."});
       if (path === "rules") return json(403, {error: "Only the agent's owner can change its rules."});
       if (!sql || !process.env.AGENT_OWNER_KEY) return json(503, {error: "Public use isn't switched on yet."});
       const action = path === "ask" ? "ask" : path.startsWith("approvals") ? path.split("/")[2] : "statement";

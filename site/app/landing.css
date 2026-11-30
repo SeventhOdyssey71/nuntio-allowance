@@ -1,10 +1,11 @@
 /* Landing page, scoped to .landing. White, hairline grid, Nuntio blue with pink and sun accents. */
-.landing {
-  --gutter: clamp(16px, 4vw, 48px);
-  --max: 1240px;
-  overflow-x: clip;
+/* Declarations on the parent of a nested block are dropped by the production minifier, so the
+   page-level ones live in their own plain rule. */
+.landing { --gutter: clamp(16px, 4vw, 48px); --max: 1240px; overflow-x: clip; }
 
-  .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
+.landing {
+
+  .wrap { max-width: 1240px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 48px); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--color-text); text-decoration: none; }
   .logo-word { font-weight: 500; font-size: 22px; letter-spacing: -0.04em; }
@@ -187,4 +188,23 @@
   .foot .logo-sub { color: #a8a8a4; border-color: #3a3a37; }
   .foot .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; border-block-start: 1px solid #2c2c2a; padding-block-start: 20px; margin-block-start: 8px; color: #a8a8a4; font-size: 13px; }
   .foot .base a { color: #cfcfcb; }
+
+  /* motion: the 3D loops, and light movement everywhere else */
+  .animart { position: relative; }
+  .animart video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 700ms ease-out; pointer-events: none; }
+  .animart video.on { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .os .win { animation: float 7s ease-in-out infinite; will-change: transform; }
+    .os .w-jev { animation-delay: -2s; } .os .w-clock { animation-delay: -4s; } .os .w-table { animation-duration: 9s; animation-delay: -1s; }
+    .trow .slider i { animation: marker 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .trow:nth-child(2) .slider i { animation-delay: 0.15s; } .trow:nth-child(3) .slider i { animation-delay: 0.3s; } .trow:nth-child(4) .slider i { animation-delay: 0.45s; }
+    .os-frame canvas, .cta canvas { animation: drift 18s ease-in-out infinite alternate; will-change: transform; }
+    .shot { animation: float 8s ease-in-out infinite; will-change: transform; }
+    .eyebrow i { animation: blink 2.4s steps(2, jump-none) infinite; }
+    .hero .meta span::before { display: inline-block; animation: blink 2.4s steps(2, jump-none) infinite; }
+  }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-18px, -10px, 0); } }
+  @keyframes marker { from { inset-inline-start: 0%; } }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 }

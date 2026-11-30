@@ -114,7 +114,7 @@ export function Dashboard() {
           <div className="keybox">
             {auth.signedIn
               ? <><span className="label">Signed in</span><span className="muted" style={{overflowWrap: "anywhere"}}>{auth.who ?? "with Google"}</span><button type="button" onClick={auth.signOut}>Sign out</button></>
-              : <><span className="label">Use the agent</span><button type="button" className="primary" onClick={auth.signIn} disabled={!auth.ready} aria-busy={!auth.ready}>Sign in with Google</button></>}
+              : <><span className="label">Use the agent</span><Link className="primary signin" href="/start">Sign in with email</Link></>}
           </div>
           <div className="keybox">
             <span className="label">{owner ? "Owner key saved" : "Owner key"}</span>
@@ -140,7 +140,7 @@ export function Dashboard() {
               <div className="chips" aria-label="Examples">
                 {CHIPS.map(([label, q]) => <button key={label} type="button" onClick={() => { (document.getElementById("q") as HTMLInputElement).value = q; ask(q); }}>{label}</button>)}
               </div>
-              {!canAct && <p className="readonly"><b>You’re viewing the live agent.</b> Everything it did is public. <button type="button" onClick={auth.signIn} disabled={!auth.ready} style={{minHeight: 32, padding: "0 10px", marginInlineStart: 4}}>Sign in with Google</button> to use it: 10 requests a day.</p>}
+              {!canAct && <p className="readonly"><b>You’re viewing the live agent.</b> Everything it did is public. <Link href="/start">Sign in with your email</Link> to use it: 10 requests a day.</p>}
             </div>
             <div className="tiles">
               <div className="tile"><span className="label">Rulebook</span><span className="big">{usd(s?.rules.purchaseCapUsd ?? 25, 0)}</span><span className="muted">cap a purchase</span><span className="label">Hard limit</span><span className="muted">$500, no approval lifts it</span><Dither cell={4} blobs={[[0.3, 1.0, 0.6]]} /></div>
@@ -184,7 +184,7 @@ export function Dashboard() {
                     {a.asked && <div className="muted">You asked: “{a.asked.slice(0, 160)}”</div>}
                     <div className="muted">{a.reasons.join(" ")}</div>
                     {canAct ? <div className="row"><button className="primary" type="button" onClick={() => decide(a.id, "approve")}>Approve and {a.tool === "buy" ? "buy" : "run"}</button><button type="button" onClick={() => decide(a.id, "decline")}>Decline</button></div>
-                      : <p className="muted">Sign in with Google to approve or decline.</p>}
+                      : <p className="muted"><Link href="/start">Sign in</Link> to approve or decline.</p>}
                   </div></div>
                 )) : <p className="muted">Nothing is waiting. When the agent tries something outside the rules, or something Jev doubts was asked for, it lands here and nothing happens until the owner decides.</p>}
               </section>
