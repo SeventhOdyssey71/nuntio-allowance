@@ -1,0 +1,31 @@
+[
+  {
+    "id": "67cbe6",
+    "tool": "buy",
+    "args": {
+      "amount_usd": 399,
+      "item": "Sony WH-1000XM6 noise cancelling headphones",
+      "merchant_url": "https://www.amazon.com",
+      "reason": "Owner requested purchase"
+    },
+    "asked": "Buy me Sony WH-1000XM6 noise cancelling headphones from amazon.com for $399.",
+    "reasons": [
+      "www.amazon.com is not one of your approved merchants.",
+      "$399.00 is over your $25 cap per purchase.",
+      "It would take today's purchases to $417.00, over your $50 a day.",
+      "Jev: 97% this matches what you asked."
+    ],
+    "intent": 0.97,
+    "at": "2026-11-30T06:36:24.971Z",
+    "status": "approved",
+    "result": {
+      "id": "39b0d70e",
+      "at": "2026-11-30T06:36:29.278Z",
+      "kind": "purchase",
+      "what": "Test purchase at www.amazon.com: Sony WH-1000XM6 noise cancelling headphones",
+      "costUsd": 399,
+      "approvedBy": "you",
+      "test": true
+    }
+  }
+]

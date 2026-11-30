@@ -1,0 +1,19 @@
+✔ a purchase inside every rule is allowed (0.494583ms)
+✔ over the cap or at an unknown merchant waits for the owner (0.061791ms)
+✔ over the hard limit is refused, whatever the rules say (0.050917ms)
+✔ zero, negative and nonsense amounts are refused (0.079459ms)
+✔ a look-alike domain is not on the list (0.113167ms)
+✔ plain http is refused (0.048667ms)
+✔ issues only go to listed repos without asking (0.08175ms)
+✔ an action the rulebook does not know is refused (0.044ms)
+✔ a purchase inside every rule and matching the request goes through, with a receipt (5.045667ms)
+✔ inside every limit but not what was asked: Jev's low score makes it wait (1.368334ms)
+✔ over your limits it waits, and nothing is bought (0.96825ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.200125

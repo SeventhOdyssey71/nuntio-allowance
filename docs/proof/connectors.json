@@ -1,0 +1,19 @@
+{
+ "queried_from": "inside the Sprite nuntio-allowance, GET https://api.sprites.dev/v1/gateway/list",
+ "note": "connection ids redacted; the gateway authenticates the Sprite itself, the Sprite holds no provider key",
+ "connections": [
+  {
+   "provider": "custom_api",
+   "gateway_base_url": "https://api.sprites.dev/v1/gateway/custom_api/<connection-id>"
+  },
+  {
+   "provider": "ollama",
+   "gateway_base_url": "https://api.sprites.dev/v1/gateway/ollama/<connection-id>"
+  },
+  {
+   "provider": "typesafe",
+   "gateway_base_url": "https://api.sprites.dev/v1/gateway/typesafe/<connection-id>"
+  }
+ ],
+ "available_but_not_connected_count": 57
+}

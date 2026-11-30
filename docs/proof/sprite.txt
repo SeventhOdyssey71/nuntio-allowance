@@ -1,0 +1,15 @@
+# sprite list (org sele-93)
+nuntio-allowance
+
+# sprite info
+Name: nuntio-allowance
+Organization: sele-93
+Status: warm
+URL: https://nuntio-allowance-b66vx.sprites.app
+
+# services on the Sprite
+[{"name":"allowance","cmd":"node","args":["/home/sprite/nuntio-allowance/server.mjs"],"needs":[],"http_port":8080,"state":{"name":"allowance","status":"running","pid":4387,"started_at":"2026-11-30T06:48:21.163490167Z","next_restart_at":"0001-01-01T00:00:00Z"}}]
+
+5cd9f6e Fast: brotli/gzip, ETag revalidation, long-lived font caching, inlined CSS, favicon; Lighthouse 100 on both pages
+v24.22.1
+{"ok":true}

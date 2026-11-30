@@ -1,0 +1,25 @@
+{
+ "tool": "Lighthouse 12, mobile emulation, local server (same code as the Sprite)",
+ "pages": {
+  "/": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100,
+   "first-contentful-paint": "0.8\u00a0s",
+   "largest-contentful-paint": "1.2\u00a0s",
+   "total-blocking-time": "0\u00a0ms",
+   "cumulative-layout-shift": "0"
+  },
+  "/app": {
+   "performance": 100,
+   "accessibility": 100,
+   "best-practices": 100,
+   "seo": 100,
+   "first-contentful-paint": "0.7\u00a0s",
+   "largest-contentful-paint": "1.4\u00a0s",
+   "total-blocking-time": "10\u00a0ms",
+   "cumulative-layout-shift": "0"
+  }
+ }
+}

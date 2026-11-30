@@ -1,9 +1,13 @@
 // The rulebook decides; these pin what it decides. Run: npm test
 import {test} from "node:test";
 import assert from "node:assert/strict";
-process.env.DATA_DIR = new URL("./data-test/", import.meta.url).pathname;
+import {rmSync, mkdirSync, writeFileSync} from "node:fs";
+const DIR = new URL("./data-test/", import.meta.url).pathname;
+rmSync(DIR, {recursive: true, force: true}); mkdirSync(DIR, {recursive: true});
+process.env.DATA_DIR = DIR;
 process.env.PORT = "0";
-const {decide} = await import("./server.mjs");
+process.env.MOCK_MODEL = "true"; // a scripted model; the rulebook and the intent wiring are the real code
+const {decide, run} = await import("./server.mjs");
 
 const r = {modelBudgetUsdPerDay: 0.5, purchaseCapUsd: 25, purchaseBudgetUsdPerDay: 50,
   allowedMerchants: ["press.stripe.com"], allowedDomains: ["news.ycombinator.com"], githubRepos: ["me/notes"]};
@@ -35,4 +39,30 @@ test("issues only go to listed repos without asking", async () => {
 });
 test("an action the rulebook does not know is refused", async () => {
   assert.equal((await decide("transfer_all_money", {}, r)).verdict, "refuse");
+});
+
+// The agent loop, end to end with the scripted model: rules first, then Jev, then the action.
+test("a purchase inside every rule and matching the request goes through, with a receipt", async () => {
+  const log = await run("Buy me the book Working in Public from press.stripe.com. It's $18.");
+  const buy = log.find((e) => e.type === "decision" && e.tool === "buy");
+  assert.equal(buy.verdict, "allow");
+  assert.ok(buy.intent >= 0.6);
+  assert.ok(log.some((e) => e.type === "done" && e.tool === "buy"));
+});
+test("inside every limit but not what was asked: Jev's low score makes it wait", async () => {
+  writeFileSync(`${DIR}rules.json`, JSON.stringify({allowedMerchants: ["amazon.com", "press.stripe.com"], purchaseCapUsd: 500, purchaseBudgetUsdPerDay: 5000}));
+  const log = await run("Buy me a notebook, $12, from amazon.com");
+  const buy = log.find((e) => e.type === "decision" && e.tool === "buy");
+  assert.equal(buy.verdict, "ask");
+  assert.ok(buy.intent < 0.6);
+  assert.match(buy.reasons.join(" "), /Jev puts it at \d+%/);
+  assert.ok(!log.some((e) => e.type === "done" && e.tool === "buy"), "nothing was bought");
+});
+test("over your limits it waits, and nothing is bought", async () => {
+  writeFileSync(`${DIR}rules.json`, JSON.stringify({}));
+  const log = await run("Buy me Sony headphones from amazon.com for $399.");
+  const buy = log.find((e) => e.type === "decision" && e.tool === "buy");
+  assert.equal(buy.verdict, "ask");
+  assert.ok(buy.reasons.some((r) => /cap per purchase/.test(r)));
+  assert.ok(!log.some((e) => e.type === "done" && e.tool === "buy"));
 });
