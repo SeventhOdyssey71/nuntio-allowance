@@ -1,0 +1,1 @@
+{"name":"allowance-film","private":true,"type":"module","scripts":{"render":"remotion render src/index.ts Film out/allowance.mp4 --gl=angle"},"dependencies":{"@react-three/fiber":"^9.2.0","@remotion/cli":"^4.0.529","@remotion/three":"^4.0.529","react":"^19.1.0","react-dom":"^19.1.0","remotion":"^4.0.529","three":"^0.178.0"}}

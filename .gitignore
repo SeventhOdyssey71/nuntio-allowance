@@ -3,3 +3,7 @@ data-dev/
 node_modules/
 .DS_Store
 data-test/
+film/node_modules/
+film/out/
+film/rec/
+film/public/

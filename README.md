@@ -18,7 +18,9 @@ approve it, and every action leaves a receipt.
 | **Box** | Keeps a dated statement of everything the agent did | Sprites connector |
 | **Fly.io Sprite** | Its home: rules, receipts and notes persist; it sleeps when idle | |
 
-Built for [Hacksgiving 2026](https://fly.io/hacksgiving/).
+Built for [Hacksgiving 2026](https://fly.io/hacksgiving/). Pages: `/` is the landing page, `/app` is
+the agent. The demo film in `film/` is made in code (Remotion + three.js) from a real recording of
+the agent on its Sprite (`film/record.mjs` drives the page; nothing in it is staged).
 
 ## Why
 
