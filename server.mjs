@@ -113,10 +113,20 @@ async function callModel(messages) {
   const provider = c.ollama ? "ollama" : c.openrouter ? "openrouter" : c.custom_api ? "custom_api" : null;
   if (!provider) throw new Error("No model connector is shared with this Sprite. Add Ollama Cloud (or OpenRouter) in Connectors.");
   const path = {ollama: "/v1/chat/completions", openrouter: "/api/v1/chat/completions", custom_api: "/chat/completions"}[provider];
-  const body = await postJson(provider, path, {
-    model: MODELS[provider], messages, tools: toolsFor(c), tool_choice: "auto", max_tokens: 1200,
-    ...(provider === "openrouter" ? {usage: {include: true}} : {}),
-  });
+  let body;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      body = await postJson(provider, path, {
+        model: MODELS[provider], messages, tools: toolsFor(c), tool_choice: "auto", max_tokens: 1200,
+        ...(provider === "openrouter" ? {usage: {include: true}} : {}),
+      });
+      break;
+    } catch (e) {
+      // A rate limit is a wait, not a failure: small model plans allow a few requests a minute.
+      if (!/answered 429/.test(e.message) || attempt >= 5) throw e;
+      await new Promise((ok) => setTimeout(ok, 12_000 + attempt * 6_000));
+    }
+  }
   const cost = typeof body.usage?.cost === "number" ? body.usage.cost : null; // measured where the provider reports it
   const where = {ollama: "Ollama Cloud", openrouter: "OpenRouter", custom_api: "a Custom API connector"}[provider];
   await receipt({kind: "model", what: `Thought with ${MODELS[provider]} on ${where}`, costUsd: cost, tokens: body.usage?.total_tokens ?? 0});
