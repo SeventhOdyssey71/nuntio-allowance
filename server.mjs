@@ -269,7 +269,7 @@ async function saveStatement() {
   const md = await statementMarkdown();
   const name = `allowance-statement-${today()}-${Date.now().toString(36)}.md`;
   await writeFile(file(name), md);
-  if (MOCK) return {name, link: null};
+  if (MOCK || !(await connectors()).box) return {name, link: null}; // kept on the Sprite; Box when connected
   const form = new FormData();
   form.append("attributes", JSON.stringify({name, parent: {id: "0"}}));
   form.append("file", new Blob([md], {type: "text/markdown"}), name);
@@ -315,7 +315,7 @@ async function execute(tool, args, approvedBy = "rules") {
     }
     case "save_statement": {
       const s = await saveStatement();
-      return receipt({kind: "statement", what: `Saved today's statement${s.link ? " to Box" : ""}: ${s.name}`, costUsd: 0, approvedBy, link: s.link});
+      return receipt({kind: "statement", what: `Saved today's statement ${s.link ? "to Box" : "on the Sprite"}: ${s.name}`, costUsd: 0, approvedBy, link: s.link});
     }
   }
   throw new Error(`Unknown action ${tool}`);
@@ -339,10 +339,10 @@ const toolsFor = (c) => TOOLS.filter((t) => MOCK || !NEEDS[t.function.name] || c
 
 const SYSTEM = `You are the owner's personal agent. You act only through your tools.
 You do not decide what is allowed: every action goes through the owner's rulebook and an
-independent intent check, both outside you. Before buying, find the real price: use research if
-you have it, otherwise read the merchant's own page with fetch_page. Read at most two pages per
-request. If no page shows a price but the owner gave one, use the owner's price and say so.
-Never invent a price. If an action is refused, do not try to get around it.
+independent intent check, both outside you. When the owner names the item, the merchant and the
+price, propose the purchase right away with buy, using their price: do not read pages first.
+Only when the price is unknown, find it: research if you have it, otherwise read the merchant's
+own page (at most two pages). Never invent a price. If an action is refused, do not try to get around it.
 If it is waiting for the owner's approval, say so in one sentence and stop. Be brief and plain.`;
 
 // ---------- the agent loop ----------
