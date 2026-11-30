@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Allowance · a personal agent with an allowance</title>
 <meta name="description" content="A personal agent on a Fly.io Sprite. It proposes; your rules decide; Jev checks it's what you meant. Every action leaves a receipt.">
+<meta property="og:title" content="Allowance · a personal agent with an allowance">
+<meta property="og:description" content="The agent proposes. Your rules decide. Jev checks it's what you meant. Built on Fly.io Sprites for Hacksgiving 2026.">
+<meta name="twitter:card" content="summary">
 <link rel="preload" href="/fonts/NeueMontreal-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/NeueMontreal-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="/style.css">
 <style>
   .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 32px; border-block-end: 1px solid var(--color-line); }
@@ -66,6 +72,7 @@
   .closing > div { padding: 72px 32px; }
   .closing > div + div { border-inline-start: 1px solid var(--color-line); position: relative; min-height: 280px; padding: 0; }
   @media (max-width: 860px) { .closing { grid-template-columns: 1fr; } .closing > div { padding: 48px 16px; } .closing > div + div { border: 0; border-block-start: 1px solid var(--color-line); } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   footer { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; padding: 24px 32px 40px; color: var(--color-text-secondary); font-size: 14px; }
   footer a { color: var(--color-text-secondary); }
 </style>
@@ -95,7 +102,7 @@
 
   <section class="os" aria-label="How a request is decided">
     <div class="os-frame">
-      <canvas class="dither" id="os-dots"></canvas>
+      <canvas class="dither" id="os-dots" aria-hidden="true"></canvas>
       <div class="os-tag">ALLOWANCE.OS1</div>
       <div class="win w-rules"><div class="bar"><span>RULEBOOK</span><span>■</span></div><div class="body"><span class="big">RULES</span><br>cap a purchase $25<br>purchases $50 a day<br>hard limit $500<br><span class="chip-tag">+press.stripe.com</span> <span class="chip-tag">+bookshop.org</span></div></div>
       <div class="win w-jev"><div class="bar"><span>JEV</span><span>TYPESAFEAI</span></div><div class="body"><span class="big">INTENT</span><br>“is this what the owner asked for?”<br>under 60% → waits for you</div></div>
@@ -109,7 +116,8 @@
     </div>
   </section>
 
-  <section class="grid" id="how">
+  <section class="grid" id="how" aria-labelledby="how-title">
+    <h2 id="how-title" class="sr">How it decides</h2>
     <div><span class="label">01 · Ollama Cloud</span><h3>The agent proposes</h3><p>It thinks and picks a tool: buy, read a page, research, remember, save a statement. It never decides.</p></div>
     <div><span class="label">02 · Code</span><h3>Your rules decide</h3><p>Caps, daily budgets, approved merchants, a reading list. A $500 hard limit no approval can lift.</p></div>
     <div><span class="label">03 · Jev</span><h3>Jev checks intent</h3><p>A decision model scores whether the action matches your words. Under 60% waits, even inside every limit.</p></div>

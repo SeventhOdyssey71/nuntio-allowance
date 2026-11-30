@@ -1,7 +1,6 @@
 /* Allowance: white, hairline grid, square corners, mono labels, dithered pixels. Neue Montreal. */
 @font-face { font-family: "Neue Montreal"; src: url("/fonts/NeueMontreal-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Neue Montreal"; src: url("/fonts/NeueMontreal-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Neue Montreal"; src: url("/fonts/NeueMontreal-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
   --color-page: #ffffff;
@@ -46,6 +45,7 @@
 * { box-sizing: border-box; }
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body { margin: 0; background: var(--color-page); color: var(--color-text); font: 16px/1.5 var(--font-sans); }
+b, strong { font-weight: 500; }
 a { color: var(--color-link); text-underline-position: from-font; text-decoration-skip-ink: auto; overflow-wrap: break-word; }
 .mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
 .label { font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-secondary); white-space: nowrap; }

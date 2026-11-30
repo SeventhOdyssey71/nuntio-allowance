@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Allowance · your agent</title>
+<meta name="description" content="Your agent, its rules, what it is waiting on you for, and the receipt for everything it did.">
 <link rel="preload" href="/fonts/NeueMontreal-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/NeueMontreal-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="/style.css">
 <style>
   .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
@@ -115,9 +119,9 @@
         </div>
       </div>
       <div class="tiles" id="tiles">
-        <div class="tile"><span class="label">Rulebook</span><span class="big" id="t-cap">$25</span><span class="muted">cap a purchase</span><span class="label">Hard limit</span><span class="muted">$500, no approval lifts it</span><canvas class="dither" data-blob="0.3,1.0,0.6"></canvas></div>
-        <div class="tile"><span class="label">Jev · intent</span><span class="big" id="t-jev">—</span><span class="muted">last check</span><span class="label">Waits under</span><span class="muted">60% it’s what you asked</span><canvas class="dither" data-blob="0.7,1.05,0.55"></canvas></div>
-        <div class="tile"><span class="label">Receipts</span><span class="big" id="t-rec">0</span><span class="muted">actions today</span><span class="label">Thinking</span><span class="muted" id="t-tok">0 tokens</span><canvas class="dither" data-blob="0.5,1.1,0.5"></canvas></div>
+        <div class="tile"><span class="label">Rulebook</span><span class="big" id="t-cap">$25</span><span class="muted">cap a purchase</span><span class="label">Hard limit</span><span class="muted">$500, no approval lifts it</span><canvas class="dither" aria-hidden="true" data-blob="0.3,1.0,0.6"></canvas></div>
+        <div class="tile"><span class="label">Jev · intent</span><span class="big" id="t-jev">—</span><span class="muted">last check</span><span class="label">Waits under</span><span class="muted">60% it’s what you asked</span><canvas class="dither" aria-hidden="true" data-blob="0.7,1.05,0.55"></canvas></div>
+        <div class="tile"><span class="label">Receipts</span><span class="big" id="t-rec">0</span><span class="muted">actions today</span><span class="label">Thinking</span><span class="muted" id="t-tok">0 tokens</span><canvas class="dither" aria-hidden="true" data-blob="0.5,1.1,0.5"></canvas></div>
       </div>
     </section>
 

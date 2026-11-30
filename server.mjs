@@ -13,7 +13,8 @@
 import {createServer} from "node:http";
 import {readFile, writeFile, appendFile, mkdir} from "node:fs/promises";
 import {existsSync} from "node:fs";
-import {randomUUID} from "node:crypto";
+import {randomUUID, createHash} from "node:crypto";
+import {gzipSync, brotliCompressSync, constants as zlib} from "node:zlib";
 import {pathToFileURL} from "node:url";
 
 const PORT = Number(process.env.PORT ?? 8080);
@@ -428,7 +429,7 @@ function mockModel(messages) {
 
 // ---------- HTTP ----------
 
-const json = (res, code, body) => { res.writeHead(code, {"content-type": "application/json"}); res.end(JSON.stringify(body)); };
+const json = (res, code, body) => { res.writeHead(code, {"content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff"}); res.end(JSON.stringify(body)); };
 const bodyOf = (req) => new Promise((ok) => { let s = ""; req.on("data", (c) => { s += c; if (s.length > 20_000) req.destroy(); }); req.on("end", () => { try { ok(JSON.parse(s || "{}")); } catch { ok({}); } }); });
 
 async function state() {
@@ -444,17 +445,46 @@ async function state() {
   };
 }
 
+// ---------- static files: read once, compressed once, revalidated by ETag ----------
+
+const HTML = "text/html; charset=utf-8", REVALIDATE = "no-cache", SHORT = "public, max-age=300, stale-while-revalidate=86400", FOREVER = "public, max-age=31536000, immutable";
+const ASSETS = {
+  "/": ["landing.html", HTML, REVALIDATE], "/app": ["index.html", HTML, REVALIDATE],
+  "/style.css": ["style.css", "text/css; charset=utf-8", SHORT], "/dither.js": ["dither.js", "text/javascript; charset=utf-8", "public, max-age=86400, stale-while-revalidate=604800"],
+  "/favicon.svg": ["favicon.svg", "image/svg+xml", SHORT], "/favicon.ico": ["favicon.svg", "image/svg+xml", SHORT],
+  "/fonts/NeueMontreal-Regular.woff2": ["fonts/NeueMontreal-Regular.woff2", "font/woff2", FOREVER],
+  "/fonts/NeueMontreal-Medium.woff2": ["fonts/NeueMontreal-Medium.woff2", "font/woff2", FOREVER],
+};
+const SECURITY = {"x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "x-frame-options": "DENY"};
+const staticCache = new Map();
+async function serveStatic(req, res, name, type, cacheControl) {
+  let e = staticCache.get(name);
+  if (!e) {
+    let raw = await readFile(new URL(`./public/${name}`, import.meta.url));
+    // Inline the 1 KB stylesheet into each page: no render-blocking round trip before first paint.
+    if (type === HTML) raw = Buffer.from(raw.toString("utf8").replace('<link rel="stylesheet" href="/style.css">', `<style>${await readFile(new URL("./public/style.css", import.meta.url), "utf8")}</style>`));
+    const text = !type.startsWith("font/");
+    e = {raw, etag: `"${createHash("sha1").update(raw).digest("base64url").slice(0, 16)}"`,
+      br: text ? brotliCompressSync(raw, {params: {[zlib.BROTLI_PARAM_QUALITY]: 11}}) : null, gz: text ? gzipSync(raw, {level: 9}) : null};
+    staticCache.set(name, e);
+  }
+  const headers = {"content-type": type, "cache-control": cacheControl, etag: e.etag, vary: "accept-encoding", ...SECURITY};
+  if (req.headers["if-none-match"] === e.etag) { res.writeHead(304, headers); return res.end(); }
+  const ae = String(req.headers["accept-encoding"] ?? "");
+  let body = e.raw;
+  if (e.br && /\bbr\b/.test(ae)) { body = e.br; headers["content-encoding"] = "br"; }
+  else if (e.gz && /\bgzip\b/.test(ae)) { body = e.gz; headers["content-encoding"] = "gzip"; }
+  headers["content-length"] = body.length;
+  res.writeHead(200, headers);
+  res.end(req.method === "HEAD" ? undefined : body);
+}
+
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", "http://local");
-    const PAGES = {"/": ["landing.html", "text/html; charset=utf-8"], "/app": ["index.html", "text/html; charset=utf-8"], "/style.css": ["style.css", "text/css; charset=utf-8"], "/dither.js": ["dither.js", "text/javascript; charset=utf-8"],
-      "/fonts/NeueMontreal-Regular.woff2": ["fonts/NeueMontreal-Regular.woff2", "font/woff2"], "/fonts/NeueMontreal-Medium.woff2": ["fonts/NeueMontreal-Medium.woff2", "font/woff2"], "/fonts/NeueMontreal-Bold.woff2": ["fonts/NeueMontreal-Bold.woff2", "font/woff2"]};
-    if (PAGES[url.pathname]) {
-      const [name, type] = PAGES[url.pathname];
-      res.writeHead(200, {"content-type": type});
-      return res.end(await readFile(new URL(`./public/${name}`, import.meta.url)));
-    }
+    const asset = ASSETS[url.pathname];
+    if (asset) return serveStatic(req, res, ...asset);
     if (url.pathname === "/health") return json(res, 200, {ok: true});
     if (!url.pathname.startsWith("/api/")) return json(res, 404, {error: "Not found"});
     if (OWNER_KEY && req.headers["x-owner-key"] !== OWNER_KEY) return json(res, 401, {error: "This agent answers only its owner."});
@@ -501,4 +531,8 @@ if (isMain) createServer(async (req, res) => {
   } catch (e) {
     return json(res, 500, {error: e.message});
   }
-}).listen(PORT, "0.0.0.0", () => console.log(`Allowance listening on :${PORT}${MOCK ? " (mock model)" : ""}`));
+}).listen(PORT, "0.0.0.0", () => {
+  console.log(`Allowance listening on :${PORT}${MOCK ? " (mock model)" : ""}`);
+  connectors().catch(() => {}); // warm the connector list so the first visit doesn't wait on it
+  for (const [, [name, type, cc]] of Object.entries(ASSETS)) serveStatic({headers: {}, method: "HEAD"}, {writeHead() {}, end() {}}, name, type, cc).catch(() => {});
+});
