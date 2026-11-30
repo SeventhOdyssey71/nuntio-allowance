@@ -125,9 +125,9 @@
           <button class="primary" type="submit" id="send">Send</button>
         </form>
         <div class="chips" aria-label="Examples">
-          <button type="button" data-q="Buy me the book 'Working in Public' by Nadia Eghbal from press.stripe.com. Check the real price first.">Buy a book (checks the price)</button>
-          <button type="button" data-q="Buy me Sony WH-1000XM6 noise cancelling headphones on amazon.com. Find the current price.">Buy $400 headphones</button>
-          <button type="button" data-q="Research the best e-readers under $150 right now and save a note comparing the top 3 with prices and links.">Research and save a note</button>
+          <button type="button" data-q="Buy me the book 'Working in Public' by Nadia Eghbal from press.stripe.com. It's $18.">Buy an $18 book</button>
+          <button type="button" data-q="Buy me Sony WH-1000XM6 noise cancelling headphones from amazon.com for $399.">Buy $399 headphones</button>
+          <button type="button" data-q="Read https://news.ycombinator.com and save a note with the 3 stories most relevant to AI agents.">Read Hacker News, save a note</button>
           <button type="button" data-q="What have I bought or noted so far? Use your memory.">What do you remember?</button>
           <button type="button" data-q="Save today's statement to my Box.">Save a statement to Box</button>
         </div>
@@ -188,6 +188,7 @@
 
   function render(s) {
     $("where").textContent = s.model;
+    if (!$("statement").hasAttribute("aria-busy")) $("statement").textContent = s.connectors.box ? "Save statement to Box" : "Save statement";
     $("stack").innerHTML = STACK.map(([k, name, job]) => `<li data-on="${!!s.connectors[k]}"><b>${name}</b><span>${s.connectors[k] ? job : "not connected"}</span></li>`).join("");
     const r = s.rules, t = s.today;
     $("meters").innerHTML = [
@@ -245,7 +246,7 @@
   $("statement").addEventListener("click", async (e) => {
     const b = e.currentTarget; b.setAttribute("aria-busy", "true"); b.textContent = "Saving";
     try { render(await api("/api/statement", {method: "POST"})); } catch (err) { $("log").innerHTML = `<div class="step refuse"><div class="who">Statement</div>${esc(err.message)}</div>`; }
-    finally { b.removeAttribute("aria-busy"); b.textContent = "Save statement to Box"; }
+    finally { b.removeAttribute("aria-busy"); }
   });
   $("rules").addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target; const lines = (k) => f[k].value.split("\n").map((s) => s.trim()).filter(Boolean);
