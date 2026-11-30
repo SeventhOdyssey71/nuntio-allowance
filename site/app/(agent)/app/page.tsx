@@ -1,6 +1,5 @@
 import type {Metadata} from "next";
 import {Dashboard} from "./Dashboard";
-import {AuthProvider} from "./Auth";
 import "./dashboard.css";
 
 export const metadata: Metadata = {
@@ -9,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AppPage() {
-  return <AuthProvider><Dashboard /></AuthProvider>;
+  return <Dashboard />;
 }

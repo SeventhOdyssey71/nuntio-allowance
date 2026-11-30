@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import {useCallback, useEffect, useRef, useState} from "react";
-import {Dither} from "../components/Dither";
-import {Mark} from "../components/Mark";
+import {Dither} from "../../components/Dither";
+import {Mark} from "../../components/Mark";
 import {useAuth} from "./Auth";
 
 type Rules = {purchaseCapUsd: number; purchaseBudgetUsdPerDay: number; modelTokensPerDay: number; researchPerDay: number; allowedMerchants: string[]; allowedDomains: string[]; githubRepos: string[]};

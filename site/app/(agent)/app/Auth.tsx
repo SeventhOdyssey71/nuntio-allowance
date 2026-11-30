@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import {usePathname} from "next/navigation";
 import {createContext, useCallback, useContext, useEffect, useState} from "react";
 
 export type Method = "email" | "google";
@@ -8,12 +9,15 @@ const AuthContext = createContext<Auth>({ready: true, signedIn: false, who: null
 export const useAuth = () => useContext(AuthContext);
 
 // Sign-in through Nuntio's Privy app (email or Google). Privy loads only where it's needed: at once on
-// the onboarding page, and on the dashboard only for people who signed in before or press "Sign in".
+// the sign-in page, and on the dashboard only for people who signed in before. Once loaded it stays
+// loaded while you move between the two pages (one provider in the shared layout).
 const PrivyBits = dynamic(() => import("./PrivyBits"), {ssr: false});
 
-export function AuthProvider({children, eager = false}: {children: React.ReactNode; eager?: boolean}) {
+export function AuthProvider({children}: {children: React.ReactNode}) {
   const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
+  const eager = usePathname() === "/start";
   const [load, setLoad] = useState(eager);
+  useEffect(() => { if (eager) setLoad(true); }, [eager]);
   const [wants, setWants] = useState<Method | null | undefined>(undefined);
   const [auth, setAuth] = useState<Auth | null>(null);
   useEffect(() => {

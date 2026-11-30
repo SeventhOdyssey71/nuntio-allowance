@@ -3,8 +3,8 @@ import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {useEffect} from "react";
 import {useAuth} from "../app/Auth";
-import {Dither} from "../components/Dither";
-import {Logo, NuntioMark} from "../components/Logo";
+import {Dither} from "../../components/Dither";
+import {Logo, NuntioMark} from "../../components/Logo";
 
 const STEPS = [
   ["Sign in with your email", "No password and no wallet to set up. Privy sends you a one-time code."],
@@ -34,7 +34,7 @@ export function Onboarding() {
           <h1>Welcome to Allowance</h1>
           <p className="lede">Sign in with your email to use the live agent. Everything it does is public to read. Signed in, you can ask it for things; anything outside its rules waits for its owner.</p>
           {auth.signedIn ? (
-            <p className="status" role="status">Signed in as {auth.who ?? "you"}. Opening the agent…</p>
+            <p className="status" role="status">Signed in as {auth.who ?? "you"}. <Link href="/app">Opening the agent…</Link></p>
           ) : (
             <div className="actions">
               <button type="button" className="primary" onClick={() => auth.signIn("email")} disabled={!auth.ready} aria-busy={!auth.ready}>{auth.ready ? "Continue with email" : "Loading sign-in"}</button>

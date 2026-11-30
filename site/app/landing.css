@@ -200,11 +200,8 @@
     .trow:nth-child(2) .slider i { animation-delay: 0.15s; } .trow:nth-child(3) .slider i { animation-delay: 0.3s; } .trow:nth-child(4) .slider i { animation-delay: 0.45s; }
     .os-frame canvas, .cta canvas { animation: drift 18s ease-in-out infinite alternate; will-change: transform; }
     .shot { animation: float 8s ease-in-out infinite; will-change: transform; }
-    .eyebrow i { animation: blink 2.4s steps(2, jump-none) infinite; }
-    .hero .meta span::before { display: inline-block; animation: blink 2.4s steps(2, jump-none) infinite; }
   }
   @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-18px, -10px, 0); } }
   @keyframes marker { from { inset-inline-start: 0%; } }
-  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 }
